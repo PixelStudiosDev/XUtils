@@ -1,6 +1,6 @@
 package dev.pixelstudios.xutils.config.serializer;
 
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.XUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

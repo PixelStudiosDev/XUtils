@@ -1,6 +1,8 @@
-package dev.pixelstudios.xutils;
+package dev.pixelstudios.xutils.world;
 
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -40,6 +42,10 @@ public class BlockUtil {
         } else {
             return AXIS[Math.round(player.getLocation().getYaw() / 90f) & 0x3].getOppositeFace();
         }
+    }
+
+    public static String formatLocation(Location location) {
+        return location.getWorld().getName() + ", x: " + location.getBlockX() + ", y: " + location.getBlockY() + ", z: " + location.getBlockZ();
     }
 
 }

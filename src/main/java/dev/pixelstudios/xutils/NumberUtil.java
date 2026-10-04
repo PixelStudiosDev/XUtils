@@ -2,15 +2,25 @@ package dev.pixelstudios.xutils;
 
 import lombok.experimental.UtilityClass;
 
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+import java.util.OptionalInt;
 import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 @UtilityClass
 public class NumberUtil {
 
-    private final static TreeMap<Integer, String> ROMAN_NUMERALS = new TreeMap<>();
+    private static final TreeMap<Integer, String> ROMAN_NUMERALS = new TreeMap<>();
+    private static final DecimalFormat NUMBER_FORMAT;
 
     static {
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.ROOT);
+        symbols.setGroupingSeparator(',');
+        symbols.setDecimalSeparator('.');
+        NUMBER_FORMAT = new DecimalFormat("#,##0.##", symbols);
+
         ROMAN_NUMERALS.put(1000, "M");
         ROMAN_NUMERALS.put(900, "CM");
         ROMAN_NUMERALS.put(500, "D");
@@ -27,60 +37,72 @@ public class NumberUtil {
     }
 
     public static String toRoman(int number) {
-        int l = ROMAN_NUMERALS.floorKey(number);
-
-        if (number == l) {
-            return ROMAN_NUMERALS.get(number);
+        if (number <= 0 || number > 3999) {
+            throw new IllegalArgumentException("Roman numerals must be between 1 and 3999, got: " + number);
         }
 
-        return ROMAN_NUMERALS.get(l) + toRoman(number - l);
+        StringBuilder builder = new StringBuilder();
+        while (number > 0) {
+            int l = ROMAN_NUMERALS.floorKey(number);
+            builder.append(ROMAN_NUMERALS.get(l));
+            number -= l;
+        }
+
+        return builder.toString();
     }
-    
-    /**
-     * Checks whether a string is an integer.
-     * @param input the string to test
-     * @return true if the string is an integer, false otherwise
-     */
-    public static boolean isInteger(String input) {
+
+    public static OptionalInt parseInt(String input) {
+        if (input == null || input.isEmpty()) {
+            return OptionalInt.empty();
+        }
+
         try {
-            Integer.parseInt(input);
-            return true;
+            return OptionalInt.of(Integer.parseInt(input.trim()));
         } catch (NumberFormatException e) {
-            return false;
+            return OptionalInt.empty();
         }
     }
 
-    /**
-     * This method tests whether a given chance succeeds.
-     * @param chancePercent the chance percentage (0-100%)
-     * @return true if the chance succeeds, false otherwise.
-     */
-    public static boolean testChance(int chancePercent) {
-        if (chancePercent <= 0) return false;
-        if (chancePercent >= 100) return true;
-
-        return ThreadLocalRandom.current().nextInt(100) < chancePercent;
+    public static boolean isInteger(String input) {
+        return parseInt(input).isPresent();
     }
 
-    public static String format(int number, char separator) {
-        return String.format("%,d", number).replace(',', separator);
+    public static boolean testChance(double chancePercent) {
+        if (chancePercent <= 0.0) return false;
+        if (chancePercent >= 100.0) return true;
+
+        return ThreadLocalRandom.current().nextDouble(100.0) < chancePercent;
     }
 
-    public static String commas(int number) {
-        return String.format("%,d", number);
+    public static String format(long number) {
+        return NUMBER_FORMAT.format(number);
     }
 
-    public static int getPercentage(int value, int max) {
-        if (max == 0) return 0;
+    public static String format(double number) {
+        return NUMBER_FORMAT.format(number);
+    }
 
-        return NumberUtil.clamp(
-                (int) ((double) value / max * 100),
-                0, 100
-        );
+    public static double getFraction(double value, double max) {
+        if (max <= 0.0) {
+            return 0.0;
+        }
+        return clamp(value / max, 0.0, 1.0);
+    }
+
+    public static double getPercentage(double value, double max) {
+        return getFraction(value, max) * 100.0;
     }
 
     public static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
+        return Math.min(max, Math.max(min, value));
+    }
+
+    public static long clamp(long value, long min, long max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    public static double clamp(double value, double min, double max) {
+        return Math.min(max, Math.max(min, value));
     }
 
 }

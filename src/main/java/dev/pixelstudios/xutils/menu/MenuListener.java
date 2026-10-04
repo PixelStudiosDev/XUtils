@@ -72,11 +72,7 @@ public class MenuListener implements Listener {
     private Menu getMenu(Inventory inventory) {
         InventoryHolder holder = inventory.getHolder();
 
-        if (holder instanceof Menu) {
-            return (Menu) holder;
-        } else {
-            return null;
-        }
+        return (holder instanceof Menu menu) ? menu : null;
     }
 
     public static void register() {

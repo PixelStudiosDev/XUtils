@@ -1,11 +1,9 @@
 package dev.pixelstudios.xutils.item;
 
 import com.cryptomorin.xseries.XEnchantment;
-import com.cryptomorin.xseries.XPotion;
 import com.cryptomorin.xseries.profiles.builder.XSkull;
 import com.cryptomorin.xseries.profiles.objects.Profileable;
-import dev.pixelstudios.xutils.ReflectionUtil;
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.text.TextUtil;
 import dev.pixelstudios.xutils.text.placeholder.PlaceholderMap;
 import lombok.Getter;
@@ -24,30 +22,15 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
-import org.bukkit.potion.Potion;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.potion.PotionType;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @SuppressWarnings("deprecation")
 public final class ItemBuilder implements Cloneable {
 
-    private static final Map<PotionEffectType, String> EFFECT_NAMES = new HashMap<>();
     private static final Profileable FALLBACK_PROFILE = Profileable.username("MHF_Steve");
-
-    static {
-        EFFECT_NAMES.put(XPotion.INSTANT_DAMAGE.getPotionEffectType(), "Harming");
-        EFFECT_NAMES.put(XPotion.INSTANT_HEALTH.getPotionEffectType(), "Healing");
-        EFFECT_NAMES.put(XPotion.SPEED.getPotionEffectType(), "Swiftness");
-        EFFECT_NAMES.put(XPotion.SLOWNESS.getPotionEffectType(), "Slowness");
-        EFFECT_NAMES.put(XPotion.JUMP_BOOST.getPotionEffectType(), "Leaping");
-        EFFECT_NAMES.put(XPotion.STRENGTH.getPotionEffectType(), "Strength");
-    }
 
     private ItemStack item;
     private ItemMeta meta;
@@ -118,7 +101,9 @@ public final class ItemBuilder implements Cloneable {
 
     public ItemBuilder durability(short durability) {
         if (VersionUtil.supports(13)) {
-            ((Damageable) meta).setDamage(durability);
+            if (meta instanceof Damageable damageable) {
+                damageable.setDamage(durability);
+            }
         } else {
             item.setDurability(durability);
         }
@@ -126,36 +111,35 @@ public final class ItemBuilder implements Cloneable {
     }
 
     public ItemBuilder color(Color color) {
-        if (meta instanceof LeatherArmorMeta) {
-            ((LeatherArmorMeta) meta).setColor(color);
+        if (meta instanceof LeatherArmorMeta leatherArmorMeta) {
+            leatherArmorMeta.setColor(color);
 
-        } else if (meta instanceof FireworkMeta) {
-            ((FireworkMeta) meta).addEffect(FireworkEffect.builder().withColor(color).build());
+        } else if (meta instanceof FireworkMeta fireworkMeta) {
+            fireworkMeta.addEffect(FireworkEffect.builder().withColor(color).build());
 
-        } else if (meta instanceof PotionMeta && VersionUtil.supports(11)) {
-            ((PotionMeta) meta).setColor(color);
+        } else if (meta instanceof PotionMeta potionMeta && VersionUtil.supports(11)) {
+            potionMeta.setColor(color);
         }
         return this;
     }
 
     public ItemBuilder fireworkEffect(FireworkEffect effect) {
-        if (meta instanceof FireworkMeta) {
-            ((FireworkMeta) meta).addEffect(effect);
+        if (meta instanceof FireworkMeta fireworkMeta) {
+            fireworkMeta.addEffect(effect);
         }
         return this;
     }
 
     public ItemBuilder trim(ArmorTrim trim) {
-        if ((meta instanceof ArmorMeta) && VersionUtil.supports(20)) {
-            ((ArmorMeta) meta).setTrim(trim);
+        if (meta instanceof ArmorMeta armorMeta && VersionUtil.supports(20)) {
+            armorMeta.setTrim(trim);
         }
         return this;
     }
 
     public ItemBuilder effect(PotionEffect effect) {
         if (legacySplash) {
-            PotionType type = PotionType.getByEffect(effect.getType());
-            new Potion(type, effect.getAmplifier() + 1, true, effect.getDuration() > 200).apply(item);
+            VersionUtil.applyLegacySplashPotion(item, effect);
         } else {
             ((PotionMeta) meta).addCustomEffect(effect, true);
 
@@ -163,9 +147,9 @@ public final class ItemBuilder implements Cloneable {
                 color(effect.getType().getColor());
             }
             if (!meta.hasDisplayName()) {
-                String material = TextUtil.formatEnumName(item.getType().toString());
-                String potion = EFFECT_NAMES.getOrDefault(effect.getType(), TextUtil.formatEnumName(effect.getType().getName()));
-                name("&f" + material + " of " + potion);
+                String material = TextUtil.formatEnum(item.getType());
+                String effectName = TextUtil.titleCase(effect.getType().getName());
+                name("&f" + material + " of " + effectName);
             }
         }
         return this;

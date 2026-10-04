@@ -1,7 +1,7 @@
 package dev.pixelstudios.xutils.config.serializer;
 
-import dev.pixelstudios.xutils.ReflectionUtil;
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.ReflectionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.config.Configuration;
 import org.bukkit.Color;
 import org.bukkit.Location;

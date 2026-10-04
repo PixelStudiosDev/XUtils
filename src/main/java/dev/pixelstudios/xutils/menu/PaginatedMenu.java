@@ -1,10 +1,12 @@
 package dev.pixelstudios.xutils.menu;
 
-import dev.pixelstudios.xutils.SoundUtil;
+import dev.pixelstudios.xutils.player.SoundUtil;
 import lombok.Getter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public abstract class PaginatedMenu<T> extends Menu {
@@ -13,6 +15,8 @@ public abstract class PaginatedMenu<T> extends Menu {
     // Pages are 0-indexed
     @Getter
     private int page = 0;
+
+    private Comparator<? super T> comparator;
 
     public PaginatedMenu(Player player, ConfigurationSection section) {
         super(player, section);
@@ -29,6 +33,11 @@ public abstract class PaginatedMenu<T> extends Menu {
 
     public static void setSwitchPageSound(String sound) {
         SWITCH_PAGE_SOUND = sound;
+    }
+
+    public void setComparator(Comparator<? super T> comparator) {
+        this.comparator = comparator;
+        updateInventory();
     }
 
     @Override
@@ -96,8 +105,10 @@ public abstract class PaginatedMenu<T> extends Menu {
     }
 
     public List<T> getPageItems() {
-        List<T> items = getAllItems();
+        List<T> items = new ArrayList<>(getAllItems());
         List<Integer> itemSlots = getItemSlots();
+
+        if (comparator != null) items.sort(comparator);
 
         int from = Math.min(page * itemSlots.size(), items.size());
         int to = Math.min((page + 1) * itemSlots.size(), items.size());

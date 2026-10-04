@@ -1,8 +1,8 @@
 package dev.pixelstudios.xutils.menu;
 
-import dev.pixelstudios.xutils.SoundUtil;
+import dev.pixelstudios.xutils.player.SoundUtil;
 import dev.pixelstudios.xutils.item.ItemBuilder;
-import dev.pixelstudios.xutils.objects.MultiMap;
+import dev.pixelstudios.xutils.type.MultiMap;
 import dev.pixelstudios.xutils.text.TextUtil;
 import dev.pixelstudios.xutils.text.placeholder.PlaceholderMap;
 import lombok.Getter;

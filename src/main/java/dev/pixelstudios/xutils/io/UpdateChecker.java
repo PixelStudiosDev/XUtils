@@ -1,5 +1,7 @@
-package dev.pixelstudios.xutils;
+package dev.pixelstudios.xutils.io;
 
+import dev.pixelstudios.xutils.Tasks;
+import dev.pixelstudios.xutils.XUtils;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import dev.pixelstudios.xutils.text.TextUtil;
@@ -29,13 +31,16 @@ public class UpdateChecker {
                 return;
             }
 
-            String latest = response.text();
+            String latest = response.body();
             if (latest.equals(currentVersion)) return;
 
             this.updateAvailable = true;
             this.latestVersion = latest;
 
             TextUtil.info("There is a new update available: " + latest);
+        }).exceptionally(error -> {
+            TextUtil.warn("Failed to check for updates: " + error.getMessage());
+            return null;
         });
     }
 

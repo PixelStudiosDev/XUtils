@@ -1,36 +1,16 @@
 package dev.pixelstudios.xutils.text;
 
-import com.cryptomorin.xseries.messages.ActionBar;
-import com.cryptomorin.xseries.messages.Titles;
 import dev.pixelstudios.xutils.NumberUtil;
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.XUtils;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.md_5.bungee.api.ChatColor;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import net.md_5.bungee.api.chat.HoverEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.command.CommandSender;
-import org.bukkit.conversations.ConversationContext;
-import org.bukkit.conversations.ConversationFactory;
-import org.bukkit.conversations.Prompt;
-import org.bukkit.conversations.StringPrompt;
-import org.bukkit.entity.Player;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -40,12 +20,6 @@ public class TextUtil {
 
     private static final Pattern HEX_PATTERN = Pattern.compile("#([A-Fa-f0-9]{6})");
 
-    /**
-     * Colorize the given string
-     *
-     * @param text The text to colorize
-     * @return The colorized text
-     */
     public static String color(String text) {
         if (VersionUtil.supports(16)) {
             Matcher matcher = HEX_PATTERN.matcher(text);
@@ -58,91 +32,10 @@ public class TextUtil {
         return ChatColor.translateAlternateColorCodes('&', text);
     }
 
-    /**
-     * Colorize the given list of strings
-     *
-     * @param text The list of strings to colorize
-     * @return The colorized list of strings
-     */
     public static List<String> color(List<String> text) {
         return text.stream().map(TextUtil::color).collect(Collectors.toList());
     }
 
-    /**
-     * Send a message to a player
-     *
-     * @param sender The player to send the message to
-     * @param message The message to send
-     */
-    public static void sendMessage(CommandSender sender, String message) {
-        if (message == null || message.isEmpty()) return;
-
-        if (message.startsWith("<center>") && message.endsWith("</center>")) {
-            message = getCenteredMessage(message);
-        }
-        message = parsePlaceholders(sender instanceof Player ? (Player) sender : null, message);
-
-        sender.sendMessage(color(message));
-    }
-
-    /**
-     * Send a messages to a list of players
-     *
-     * @param players The players to send the messages to
-     * @param message The messages to send
-     */
-    public static void sendMessage(Collection<Player> players, String message) {
-        players.forEach(player -> sendMessage(player, message));
-    }
-
-    /**
-     * Send a list of messages to a player
-     *
-     * @param sender The player to send the message to
-     * @param messages The messages to send
-     */
-    public static void sendMessages(CommandSender sender, List<String> messages) {
-        messages.forEach(message -> sendMessage(sender, message));
-    }
-
-    /**
-     * Send a list of messages to a list of players
-     *
-     * @param players The players to send the messages to
-     * @param messages The messages to send
-     */
-    public static void sendMessages(Collection<Player> players, List<String> messages) {
-        players.forEach(player -> sendMessages(player, messages));
-    }
-
-    public static void broadcast(String message) {
-        Bukkit.getOnlinePlayers().forEach(player -> sendMessage(player, message));
-    }
-
-    public static void broadcast(List<String> messages) {
-        Bukkit.getOnlinePlayers().forEach(player -> sendMessages(player, messages));
-    }
-
-    public static void sendMessage(Player player, List<String> message, List<String> hover, ClickEvent click) {
-        if (message.isEmpty()) return;
-
-        message.replaceAll(line -> color(parsePlaceholders(player, line)));
-        hover.replaceAll(line -> color(parsePlaceholders(player, line)));
-
-        ComponentBuilder builder = new ComponentBuilder(String.join("\n", message))
-                .event(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(String.join("\n", hover)).create()))
-                .event(click);
-
-        player.spigot().sendMessage(builder.create());
-    }
-
-    /**
-     * Parse PlaceholderAPI placeholders
-     *
-     * @param player The player to parse the placeholders for
-     * @param text The text to parse
-     * @return The parsed text
-     */
     public static String parsePlaceholders(OfflinePlayer player, String text) {
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             return PlaceholderAPI.setPlaceholders(player, text);
@@ -150,42 +43,41 @@ public class TextUtil {
         return text;
     }
 
-    /**
-     * Capitalize the given string
-     *
-     * @param text The text to capitalize
-     * @return The capitalized text
-     */
     public static String capitalize(String text) {
-        return text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase();
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        return text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1).toLowerCase(Locale.ROOT);
     }
 
-    public static String formatDate(String format) {
-        return formatDate(format, Instant.now());
-    }
+    public static String titleCase(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
 
-    public static String formatDate(String format, Instant instant) {
-        return formatDate(format, instant, Locale.getDefault());
-    }
-
-    public static String formatDate(String format, Instant instant, Locale locale) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format, locale);
-        return LocalDateTime.ofInstant(instant, ZoneId.systemDefault()).format(formatter);
-    }
-
-    public static String formatEnumName(String name) {
-        StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder(text.length());
         boolean capitalize = true;
-        for (char c : name.toCharArray()) {
-            if (c == '_') {
-                builder.append(' ');
+
+        for (char c : text.toCharArray()) {
+            if (Character.isWhitespace(c) || c == '_' || c == '-') {
+                if (!capitalize) {
+                    builder.append(' ');
+                }
                 capitalize = true;
             } else {
                 builder.append(capitalize ? Character.toUpperCase(c) : Character.toLowerCase(c));
                 capitalize = false;
             }
         }
-        return builder.toString();
+
+        return builder.toString().stripTrailing();
+    }
+
+    public static String formatEnum(Enum<?> value) {
+        if (value == null) {
+            return "";
+        }
+        return titleCase(value.name());
     }
 
     public static void info(String message) {
@@ -204,32 +96,6 @@ public class TextUtil {
         return ChatColor.stripColor(color(text));
     }
 
-    public static String formatLocation(Location location) {
-        return location.getWorld().getName() + ", x: " + location.getBlockX() + ", y: " + location.getBlockY() + ", z: " + location.getBlockZ();
-    }
-
-    public static void sendTitle(Player player, String title, String subtitle, int fadeIn, int stay, int fadeOut) {
-        if (VersionUtil.supports(11)) {
-            player.sendTitle(color(title), color(subtitle), fadeIn, stay, fadeOut);
-        } else {
-            Titles.sendTitle(player, fadeIn, stay, fadeOut, color(title), color(subtitle));
-        }
-    }
-
-    public static void sendActionBar(Player player, String message) {
-        ActionBar.sendActionBar(player, color(message));
-    }
-
-    public static void sendActionBarWhile(Player player, String message, Callable<Boolean> condition) {
-        BaseComponent component = new ComponentBuilder(color(message)).build();
-        ActionBar.sendActionBarWhile(XUtils.getPlugin(), player, component, condition);
-    }
-
-    /**
-     * Center a message
-     * @param message The message to center
-     * @return The centered message
-     */
     public static String getCenteredMessage(String message) {
         if (message == null || message.isEmpty()) return "";
 
@@ -267,153 +133,17 @@ public class TextUtil {
         return builder + message;
     }
 
-    /**
-     * Get a chat input from a player
-     * @param player The player to get the input from
-     * @param prompt The prompt to display
-     * @param timeout The timeout in seconds
-     * @return The chat input
-     */
-    public static CompletableFuture<String> getChatInput(Player player, String prompt, int timeout) {
-        CompletableFuture<String> future = new CompletableFuture<>();
-
-        ConversationFactory factory = new ConversationFactory(XUtils.getPlugin());
-
-        factory.withLocalEcho(false);
-        factory.withTimeout(timeout);
-        factory.withEscapeSequence("cancel");
-
-        factory.addConversationAbandonedListener(event -> {
-            if (!event.gracefulExit()) {
-                future.complete(null);
-            }
-        });
-
-        factory.withFirstPrompt(new StringPrompt() {
-
-            @Override
-            public String getPromptText(ConversationContext context) {
-                return TextUtil.color(prompt);
-            }
-
-            @Override
-            public Prompt acceptInput(ConversationContext context, String input) {
-                future.complete(input);
-                return Prompt.END_OF_CONVERSATION;
-            }
-
-        });
-
-        factory.buildConversation(player).begin();
-
-        return future;
-    }
-
-    /**
-     * Format a time in seconds to the format HH:MM:SS
-     * @param seconds The time in seconds
-     * @return The formatted time
-     */
-    public static String formatTime(int seconds) {
-        int hours = seconds / 3600;
-        int minutes = (seconds % 3600) / 60;
-        seconds = seconds % 60;
-
-        String formatted = "";
-
-        if (hours > 0) {
-            formatted += hours > 9 ? hours : "0" + hours;
-            formatted += ":";
+    public static String getProgressBar(double progress, String filled, String empty, int length) {
+        if (length <= 0) {
+            return "";
         }
 
-        return formatted + (minutes > 9 ? minutes : "0" + minutes) + ":" + (seconds > 9 ? seconds : "0" + seconds);
-    }
+        progress = NumberUtil.clamp(progress, 0.0, 1.0);
+        int filledLength = (int) (progress * length);
 
-    /**
-     * Format a time in seconds to a human-readable format
-     * @param seconds The time in seconds
-     * @param daysFormat The format for days
-     * @param hoursFormat The format for hours
-     * @param minutesFormat The format for minutes
-     * @param secondsFormat The format for seconds
-     * @return The formatted time
-     */
-    public static String formatTime(
-            int seconds,
-            String daysFormat,
-            String hoursFormat,
-            String minutesFormat,
-            String secondsFormat
-    ) {
-        int days = seconds / 86400;
-        int hours = (seconds % 86400) / 3600;
-        int minutes = (seconds % 3600) / 60;
-        seconds = seconds % 60;
+        String bar = filled.repeat(filledLength) + empty.repeat(length - filledLength);
 
-        String formatted = "";
-
-        if (days > 0) {
-            formatted += daysFormat.replace("{days}", String.valueOf(days)) + " ";
-        }
-        if (hours > 0) {
-            formatted += hoursFormat.replace("{hours}", String.valueOf(hours)) + " ";
-        }
-        if (minutes > 0) {
-            formatted += minutesFormat.replace("{minutes}", String.valueOf(minutes)) + " ";
-        }
-        if (seconds > 0 || formatted.isEmpty()) {
-            formatted += secondsFormat.replace("{seconds}", String.valueOf(seconds));
-        }
-
-        return formatted.trim();
-    }
-
-    public static String getProgressBar(
-            int percentage,
-            String filled,
-            String empty,
-            int length
-    ) {
-        percentage = NumberUtil.clamp(percentage, 0, 100);
-
-        int filledLength = Math.floorDiv(percentage * length, 100);
-        StringBuilder builder = new StringBuilder();
-
-        for (int i = 0; i < length; i++) {
-            builder.append(i < filledLength ? filled : empty);
-        }
-
-        return color(builder.toString());
-    }
-
-    public static boolean matchString(String pattern, String target) {
-        if (pattern == null || target == null) {
-            return false;
-        }
-        // Make the comparison case-insensitive
-        pattern = pattern.toLowerCase();
-        target = target.toLowerCase();
-
-        if (pattern.startsWith("*") && pattern.endsWith("*")) {
-            pattern = pattern.substring(1, pattern.length() - 1);
-            return target.contains(pattern);
-
-        } else if (pattern.startsWith("*")) {
-            pattern = pattern.substring(1);
-            return target.endsWith(pattern);
-
-        } else if (pattern.endsWith("*")) {
-            pattern = pattern.substring(0, pattern.length() - 1);
-            return target.startsWith(pattern);
-
-        } else {
-            return target.equals(pattern);
-        }
-    }
-
-    public static boolean matchString(List<String> patterns, String target) {
-        if (patterns == null) return false;
-        return patterns.stream().anyMatch(pattern -> matchString(pattern, target));
+        return color(bar);
     }
 
 }

@@ -47,8 +47,8 @@ public class ConfigUtil {
         public ConfigurationSection getConfigurationSection(String path) {
             Object value = get(path);
 
-            if (value instanceof Map) {
-                return ConfigUtil.createSection((Map<?, ?>) value);
+            if (value instanceof Map<?, ?> map) {
+                return ConfigUtil.createSection(map);
             }
 
             return super.getConfigurationSection(path);

@@ -1,7 +1,7 @@
-package dev.pixelstudios.xutils;
+package dev.pixelstudios.xutils.player;
 
 import com.google.gson.JsonObject;
-import lombok.Value;
+import dev.pixelstudios.xutils.io.HttpUtil;
 import lombok.experimental.UtilityClass;
 
 import java.util.HashMap;
@@ -15,6 +15,8 @@ public class SkinUtil {
 
     private static final String MINESKIN_URL = "https://api.mineskin.org/generate/url";
     private static final Map<String, SkinProperties> CACHE = new ConcurrentHashMap<>();
+
+    public record SkinProperties(UUID uuid, String value, String signature) {}
 
     /**
      * Fetches the skin properties from the given texture url.
@@ -51,15 +53,6 @@ public class SkinUtil {
             CACHE.put(url, properties);
             return properties;
         });
-    }
-
-    @Value
-    public static class SkinProperties {
-
-        UUID uuid;
-        String value;
-        String signature;
-
     }
 
 }

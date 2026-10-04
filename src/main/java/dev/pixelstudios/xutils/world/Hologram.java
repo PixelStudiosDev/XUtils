@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.objects;
+package dev.pixelstudios.xutils.world;
 
 import dev.pixelstudios.xutils.text.TextUtil;
 import lombok.Getter;

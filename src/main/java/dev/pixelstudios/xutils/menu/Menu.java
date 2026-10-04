@@ -1,11 +1,10 @@
 package dev.pixelstudios.xutils.menu;
 
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.item.ItemBuilder;
 import dev.pixelstudios.xutils.item.ItemUtil;
 import lombok.Getter;
 import lombok.Setter;
-import dev.pixelstudios.xutils.ReflectionUtil;
 import dev.pixelstudios.xutils.Tasks;
 import dev.pixelstudios.xutils.text.placeholder.PlaceholderMap;
 import dev.pixelstudios.xutils.text.TextUtil;
@@ -18,31 +17,15 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Getter
 public abstract class Menu implements InventoryHolder {
-
-    private static MethodHandle SET_TITLE_1_20;
-
-    static {
-        if (VersionUtil.MAJOR_VERSION == 20) {
-            try {
-                SET_TITLE_1_20 = MethodHandles.publicLookup().findVirtual(
-                        Class.forName("org.bukkit.inventory.InventoryView"),
-                        "setTitle",
-                        MethodType.methodType(void.class, String.class)
-                );
-            } catch (Exception ignored) {}
-        }
-    }
 
     protected final Player player;
     protected ConfigurationSection config;
@@ -154,12 +137,14 @@ public abstract class Menu implements InventoryHolder {
                 }
             }
 
-            if (autoUpdate) {
-                this.updateTask = Tasks.repeat(this::updateInventory, updateInterval, updateInterval);
-            }
+            if (updateTask != null) updateTask.cancel();
 
             updateInventory();
             player.openInventory(inventory);
+
+            if (autoUpdate) {
+                this.updateTask = Tasks.repeat(this::updateInventory, updateInterval, updateInterval);
+            }
         });
     }
 
@@ -169,16 +154,25 @@ public abstract class Menu implements InventoryHolder {
 
     public void updateInventory() {
         items.clear();
-        inventory.clear();
 
         // Custom items - lower priority
         updateCustomItems();
         // Default items - higher priority
         update();
 
-        items.forEach((slot, item) -> {
-            inventory.setItem(slot, processItem(item));
-        });
+        // Don't overwrite draggable slots
+        items.keySet().removeAll(draggableSlots);
+
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (draggableSlots.contains(slot)) continue;
+
+            MenuItem item = items.get(slot);
+            ItemStack stack = item == null ? null : processItem(item);
+
+            if (!Objects.equals(inventory.getItem(slot), stack)) {
+                inventory.setItem(slot, stack);
+            }
+        }
 
         updateTitle();
     }
@@ -236,14 +230,7 @@ public abstract class Menu implements InventoryHolder {
         }
 
         String title = processText(getTitle());
-
-        if (SET_TITLE_1_20 != null) {
-            try {
-                SET_TITLE_1_20.invokeExact(player.getOpenInventory(), title);
-            } catch (Throwable ignored) {}
-        } else {
-            player.getOpenInventory().setTitle(title);
-        }
+        VersionUtil.setInventoryTitle(player.getOpenInventory(), title);
     }
 
     private ItemStack processItem(MenuItem item) {

@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.objects;
+package dev.pixelstudios.xutils.type;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

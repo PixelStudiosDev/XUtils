@@ -1,12 +1,10 @@
 plugins {
-    id 'java'
     id 'java-library'
     id 'maven-publish'
-    id 'com.gradleup.shadow' version '9.3.0'
 }
 
 group = 'dev.pixelstudios'
-version = '1.15.3'
+version = '2.0.0'
 
 repositories {
     mavenCentral()
@@ -26,39 +24,32 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'org.spigotmc:spigot-api:26.2-R0.1-SNAPSHOT'
+    compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
 
-    compileOnly 'me.clip:placeholderapi:2.11.5'
-    compileOnly 'de.tr7zw:item-nbt-api:2.15.7'
-    compileOnly 'com.sk89q:worldguard:6.1.1-SNAPSHOT'
+    compileOnly 'me.clip:placeholderapi:2.12.3'
+    compileOnly 'de.tr7zw:item-nbt-api:2.16.1'
     compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.5'
 
     // Custom items
     compileOnly 'net.Indyuce:MMOItems-API:6.9.5-SNAPSHOT'
     compileOnly 'io.lumine:MythicLib-dist:1.6.2-SNAPSHOT'
     compileOnly 'com.github.LoneDev6:API-ItemsAdder:3.6.3-beta-14'
-    // compileOnly 'com.nexomc:nexo:1.13.0'
-    // compileOnly 'io.th0rgal:oraxen:1.181.0'
     compileOnly 'com.willfp:eco:6.74.1'
-    // compileOnly 'net.momirealms:craft-engine-core:0.0.64'
-    // compileOnly 'net.momirealms:craft-engine-bukkit:0.0.64'
+    compileOnly 'net.momirealms:craft-engine-core:26.9'
+    compileOnly 'net.momirealms:craft-engine-bukkit:26.9'
+    compileOnly 'com.nexomc:nexo:1.28.0'
+    compileOnly 'io.th0rgal:oraxen:1.219.0'
 
-    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-
-    api 'com.github.cryptomorin:XSeries:13.7.1'
+    implementation 'com.github.cryptomorin:XSeries:13.7.1'
 
     compileOnly 'org.projectlombok:lombok:1.18.46'
     annotationProcessor 'org.projectlombok:lombok:1.18.46'
 }
 
-shadowJar {
-    exclude 'META-INF/**'
-    minimize()
-}
-
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 publishing {
@@ -71,13 +62,6 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-}
-
-processResources {
-    filteringCharset 'UTF-8'
-    filesMatching('plugin.yml') {
-        expand version: version
-    }
 }
 
 tasks.register('printVersion') {

@@ -1,8 +1,8 @@
 package dev.pixelstudios.xutils.item;
 
 import com.cryptomorin.xseries.XMaterial;
-import dev.pixelstudios.xutils.ReflectionUtil;
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
+import dev.pixelstudios.xutils.text.StringComparison;
 import dev.pixelstudios.xutils.text.TextUtil;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
@@ -72,10 +72,10 @@ public class ItemUtil {
 
         if (parts.length == 2) {
             String key = ItemProvider.lookupCustomId(item);
-            return TextUtil.matchString(parts[1], key);
+            return StringComparison.test(key, parts[1], StringComparison.Operator.MATCHES);
         } else {
             String material = XMaterial.matchXMaterial(item).name();
-            return TextUtil.matchString(match, material);
+            return StringComparison.test(material, match, StringComparison.Operator.MATCHES);
         }
     }
 

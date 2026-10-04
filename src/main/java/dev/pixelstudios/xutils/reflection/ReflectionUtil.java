@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils;
+package dev.pixelstudios.xutils.reflection;
 
 import lombok.experimental.UtilityClass;
 

@@ -1,8 +1,8 @@
-package dev.pixelstudios.xutils.commands;
+package dev.pixelstudios.xutils.command;
 
 import lombok.Getter;
 import lombok.Setter;
-import dev.pixelstudios.xutils.ReflectionUtil;
+import dev.pixelstudios.xutils.reflection.ReflectionUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandMap;
 

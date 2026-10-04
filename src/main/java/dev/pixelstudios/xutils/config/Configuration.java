@@ -1,15 +1,18 @@
 package dev.pixelstudios.xutils.config;
 
-import dev.pixelstudios.xutils.FileUtil;
+import dev.pixelstudios.xutils.io.FileUtil;
 import dev.pixelstudios.xutils.config.serializer.ConfigSerializer;
 import dev.pixelstudios.xutils.XUtils;
+import dev.pixelstudios.xutils.text.TextUtil;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -17,32 +20,31 @@ import java.util.Set;
 public class Configuration extends YamlConfiguration {
 
     private final File file;
-    private final String name;
-
-    public Configuration(String name, String destination) {
-        this.name = name.endsWith(".yml") ? name : name + ".yml";
-        if (destination == null) {
-            destination = XUtils.getPlugin().getDataFolder().getAbsolutePath();
-        }
-        this.file = new File(destination, this.name);
-    }
+    private final String path;
 
     public Configuration(File file) {
-        this.file = FileUtil.create(file);
-        this.name = file.getName();
-
+        this.file = file;
+        this.path = file.getName();
         this.load();
     }
 
     public Configuration(String path) {
-        this(new File(XUtils.getPlugin().getDataFolder(), path));
+        this.path = ConfigManager.formatPath(path);
+        this.file = new File(XUtils.getPlugin().getDataFolder(), this.path);
+        this.load();
     }
 
     public void load() {
-        if (!file.exists()) {
-            FileUtil.copy(XUtils.getPlugin().getResource(name), file);
-        }
         try {
+            if (!file.exists()) {
+                try (InputStream resource = XUtils.getPlugin().getResource(path)) {
+                    if (resource == null) {
+                        TextUtil.error("Missing configuration resource: " + path);
+                        return;
+                    }
+                    FileUtil.copy(resource, file);
+                }
+            }
             load(file);
         } catch (IOException | InvalidConfigurationException e) {
             e.printStackTrace();
@@ -62,8 +64,20 @@ public class Configuration extends YamlConfiguration {
     }
 
     public boolean update(Set<String> ignoredKeys) {
-        InputStreamReader reader = new InputStreamReader(XUtils.getPlugin().getResource(name));
-        YamlConfiguration defaultConfig = YamlConfiguration.loadConfiguration(reader);
+        YamlConfiguration defaultConfig;
+
+        try (InputStream resource = XUtils.getPlugin().getResource(path)) {
+            if (resource == null) {
+                TextUtil.error("Missing configuration resource: " + path);
+                return false;
+            }
+            try (InputStreamReader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
+                defaultConfig = YamlConfiguration.loadConfiguration(reader);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
 
         boolean updated = false;
 
@@ -83,7 +97,7 @@ public class Configuration extends YamlConfiguration {
     }
 
     public void invalidate() {
-        ConfigManager.get().invalidate(name);
+        ConfigManager.get().invalidate(path);
     }
 
     public <T> void serialize(String path, T object) {

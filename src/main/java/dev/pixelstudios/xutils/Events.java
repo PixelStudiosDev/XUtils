@@ -35,7 +35,7 @@ public class Events<T extends Event> implements EventExecutor, Listener {
 
     public static boolean call(Event event) {
         Bukkit.getPluginManager().callEvent(event);
-        return event instanceof Cancellable && ((Cancellable) event).isCancelled();
+        return (event instanceof Cancellable cancellable) && cancellable.isCancelled();
     }
 
     public static void register(Listener... listeners) {
@@ -44,11 +44,10 @@ public class Events<T extends Event> implements EventExecutor, Listener {
         }
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void execute(Listener listener, Event event) {
         if (eventClass.isInstance(event)) {
-            handler.accept((T) event);
+            handler.accept(eventClass.cast(event));
         }
     }
 

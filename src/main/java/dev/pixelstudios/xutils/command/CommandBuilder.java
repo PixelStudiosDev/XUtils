@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.commands;
+package dev.pixelstudios.xutils.command;
 
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;

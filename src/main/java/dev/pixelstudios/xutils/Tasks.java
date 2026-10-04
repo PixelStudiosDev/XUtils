@@ -2,16 +2,20 @@ package dev.pixelstudios.xutils;
 
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Iterator;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 @UtilityClass
 public class Tasks {
+
+    private static final Set<CompletableFuture<Void>> PENDING = ConcurrentHashMap.newKeySet();
 
     public static BukkitTask sync(Runnable task) {
         return Bukkit.getScheduler().runTask(XUtils.getPlugin(), task);
@@ -29,102 +33,109 @@ public class Tasks {
         return Bukkit.getScheduler().runTaskLaterAsynchronously(XUtils.getPlugin(), task, delay);
     }
 
-    public static BukkitTask repeat(Runnable task, long delay, long period) {
-        return Bukkit.getScheduler().runTaskTimer(XUtils.getPlugin(), task, delay, period);
+    public static CompletableFuture<Void> delay(long ticks) {
+        return schedule(() -> true, runnable -> later(runnable, ticks));
     }
 
-    public static CompletableFuture<Void> repeatTimes(Runnable task, long delay, long period, int times) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
-
-        new BukkitRunnable() {
-            int remaining = times;
-
-            @Override
-            public void run() {
-                task.run();
-                if (--remaining == 0) {
-                    future.complete(null);
-                    cancel();
-                }
-            }
-        }.runTaskTimer(XUtils.getPlugin(), delay, period);
-
-        return future;
+    public static BukkitTask repeat(Runnable task, long delay, long period) {
+        return Bukkit.getScheduler().runTaskTimer(XUtils.getPlugin(), task, delay, period);
     }
 
     public static BukkitTask repeatAsync(Runnable task, long delay, long period) {
         return Bukkit.getScheduler().runTaskTimerAsynchronously(XUtils.getPlugin(), task, delay, period);
     }
 
-    public static void repeatAsyncTimes(Runnable task, long delay, long period, int times) {
-        new BukkitRunnable() {
-            int remaining = times;
-            @Override
-            public void run() {
-                task.run();
-                if (--remaining == 0) {
-                    cancel();
-                }
-            }
-        }.runTaskTimerAsynchronously(XUtils.getPlugin(), delay, period);
+    public static CompletableFuture<Void> repeat(Runnable task, long delay, long period, Supplier<Boolean> condition) {
+        return schedule(() -> {
+            if (!condition.get()) return true;
+            task.run();
+            return false;
+        }, runnable -> repeat(runnable, delay, period));
     }
 
-    public static void repeat(Runnable task, long delay, long period, Supplier<Boolean> condition) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!condition.get()) {
-                    cancel();
-                    return;
-                }
-                task.run();
-            }
-        }.runTaskTimer(XUtils.getPlugin(), delay, period);
+    public static CompletableFuture<Void> repeatAsync(Runnable task, long delay, long period, Supplier<Boolean> condition) {
+        return schedule(() -> {
+            if (!condition.get()) return true;
+            task.run();
+            return false;
+        }, runnable -> repeatAsync(runnable, delay, period));
     }
 
-    public static void repeatAsync(Runnable task, long delay, long period, Supplier<Boolean> condition) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!condition.get()) {
-                    cancel();
-                    return;
-                }
-                task.run();
-            }
-        }.runTaskTimerAsynchronously(XUtils.getPlugin(), delay, period);
+    public static CompletableFuture<Void> repeatTimes(Runnable task, long delay, long period, int times) {
+        return repeatTimes(task, delay, period, times, false);
     }
 
-    public static void cancelAll() {
-        Bukkit.getScheduler().cancelTasks(XUtils.getPlugin());
+    public static CompletableFuture<Void> repeatAsyncTimes(Runnable task, long delay, long period, int times) {
+        return repeatTimes(task, delay, period, times, true);
     }
 
     public static <T> CompletableFuture<Void> forEach(Iterable<T> iterable, BiConsumer<Integer, T> consumer, long delay, long period) {
-        CompletableFuture<Void> future = new CompletableFuture<>();
         Iterator<T> iterator = iterable.iterator();
 
-        new BukkitRunnable() {
+        return schedule(new Supplier<Boolean>() {
             int index = 0;
 
             @Override
-            public void run() {
-                if (!iterator.hasNext()) {
-                    future.complete(null);
-                    cancel();
-                    return;
-                }
+            public Boolean get() {
+                if (!iterator.hasNext()) return true;
 
                 T item = iterator.next();
                 consumer.accept(index++, item);
-            }
-        }.runTaskTimer(XUtils.getPlugin(), delay, period);
 
-        return future;
+                return !iterator.hasNext();
+            }
+        }, runnable -> repeat(runnable, delay, period));
     }
 
-    public static CompletableFuture<Void> delay(long ticks) {
+    public static void cancelAll() {
+        for (CompletableFuture<Void> future : PENDING) {
+            future.cancel(false);
+        }
+
+        Bukkit.getScheduler().cancelTasks(XUtils.getPlugin());
+    }
+
+    private static CompletableFuture<Void> repeatTimes(Runnable task, long delay, long period, int times, boolean async) {
+        if (times < 0) throw new IllegalArgumentException("times must be non-negative");
+        if (times == 0) return CompletableFuture.completedFuture(null);
+
+        return schedule(new Supplier<Boolean>() {
+            private int remaining = times;
+
+            @Override
+            public Boolean get() {
+                task.run();
+                return --remaining == 0;
+            }
+        }, runnable -> async ? repeatAsync(runnable, delay, period) : repeat(runnable, delay, period));
+    }
+
+    /**
+     * Schedules a task that returns true when its work is finished, or false to continue.
+     * Completes the future exceptionally on failure and cancels the Bukkit task
+     * when the future completes or is canceled.
+     */
+    private static CompletableFuture<Void> schedule(Supplier<Boolean> task, Function<Runnable, BukkitTask> scheduler) {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        Bukkit.getScheduler().runTaskLater(XUtils.getPlugin(), () -> future.complete(null), ticks);
+
+        PENDING.add(future);
+        future.whenComplete((result, error) -> PENDING.remove(future));
+
+        try {
+            BukkitTask scheduled = scheduler.apply(() -> {
+                if (future.isDone()) return;
+                try {
+                    if (task.get()) future.complete(null);
+                } catch (Throwable error) {
+                    future.completeExceptionally(error);
+                }
+            });
+
+            future.whenComplete((result, error) -> scheduled.cancel());
+        } catch (Throwable error) {
+            future.completeExceptionally(error);
+        }
+
         return future;
     }
 

@@ -1,7 +1,7 @@
 package dev.pixelstudios.xutils.item;
 
 import de.tr7zw.changeme.nbtapi.NBT;
-import dev.pixelstudios.xutils.VersionUtil;
+import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.XUtils;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;

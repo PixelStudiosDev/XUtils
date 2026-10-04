@@ -2,7 +2,7 @@ package dev.pixelstudios.xutils.item.provider;
 
 import dev.pixelstudios.xutils.item.ItemProvider;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
-import net.momirealms.craftengine.core.item.CustomItem;
+import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.inventory.ItemStack;
 
@@ -22,8 +22,8 @@ public class CraftEngineProvider extends ItemProvider {
 
     @Override
     public ItemStack getItem(String item) {
-        CustomItem<ItemStack> customItem = CraftEngineItems.byId(Key.of(item));
-        return customItem == null ? null : customItem.buildItemStack();
+        BukkitItemDefinition customItem = CraftEngineItems.byId(Key.of(item));
+        return customItem == null ? null : customItem.buildBukkitItem();
     }
 
     @Override

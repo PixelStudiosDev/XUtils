@@ -13,45 +13,32 @@ public final class ConfigManager {
 
     private ConfigManager() {}
 
-    public Configuration load(String name, String destination) {
-        name = name.endsWith(".yml") ? name : name + ".yml";
+    public Configuration load(String path) {
+        String key = formatPath(path);
 
-        if (configurations.containsKey(name)) {
-            return configurations.get(name);
+        if (configurations.containsKey(key)) {
+            return configurations.get(key);
         }
 
-        Configuration config = new Configuration(name, destination);
-        config.load();
-        configurations.put(name, config);
+        Configuration config = new Configuration(key);
+        configurations.put(key, config);
 
         return config;
     }
 
-    public Configuration load(String name) {
-        return load(name, null);
-    }
-
-    public Configuration update(String name, String destination, Set<String> ignoredKeys) {
-        Configuration config = load(name, destination);
+    public Configuration update(String path, Set<String> ignoredKeys) {
+        Configuration config = load(path);
         config.update(ignoredKeys);
 
         return config;
     }
 
-    public Configuration update(String name, Set<String> ignoredKeys) {
-        return update(name, null, ignoredKeys);
-    }
-
-    public Configuration update(String name, String destination) {
-        return update(name, destination, Collections.emptySet());
-    }
-
-    public Configuration update(String name) {
-        return update(name, Collections.emptySet());
+    public Configuration update(String path) {
+        return update(path, Collections.emptySet());
     }
 
     public void invalidate(String path) {
-        configurations.remove(path);
+        configurations.remove(formatPath(path));
     }
 
     public void reloadAll() {
@@ -71,6 +58,10 @@ public final class ConfigManager {
             instance = new ConfigManager();
         }
         return instance;
+    }
+
+    public static String formatPath(String path) {
+        return path.endsWith(".yml") ? path : path + ".yml";
     }
 
 }

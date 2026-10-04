@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.commands;
+package dev.pixelstudios.xutils.command;
 
 import dev.pixelstudios.xutils.XUtils;
 import lombok.Getter;

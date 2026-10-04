@@ -1,7 +1,7 @@
-package dev.pixelstudios.xutils.commands;
+package dev.pixelstudios.xutils.command;
 
+import dev.pixelstudios.xutils.player.MessageUtil;
 import lombok.RequiredArgsConstructor;
-import dev.pixelstudios.xutils.text.TextUtil;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
@@ -9,7 +9,6 @@ import org.bukkit.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -19,7 +18,7 @@ public final class CommandHandler {
 
     public boolean execute(CommandSender sender, String[] args) {
         if (!command.hasPermission(sender)) {
-            TextUtil.sendMessage(sender, CommandManager.get().getPermissionMessage());
+            MessageUtil.send(sender, CommandManager.get().getPermissionMessage());
             return true;
         }
 
@@ -33,23 +32,23 @@ public final class CommandHandler {
         }
 
         if (!(sender instanceof Player) && command.isPlayerOnly()) {
-            TextUtil.sendMessage(sender, CommandManager.get().getPlayerOnlyMessage());
+            MessageUtil.send(sender, CommandManager.get().getPlayerOnlyMessage());
             return true;
         }
 
         if (!(sender instanceof ConsoleCommandSender) && command.isConsoleOnly()) {
-            TextUtil.sendMessage(sender, CommandManager.get().getConsoleOnlyMessage());
+            MessageUtil.send(sender, CommandManager.get().getConsoleOnlyMessage());
             return true;
         }
 
         if (command.getExecutor() != null) {
             command.getExecutor().accept(sender, args);
         }
-        if (sender instanceof ConsoleCommandSender && command.getConsoleExecutor() != null) {
-            command.getConsoleExecutor().accept((ConsoleCommandSender) sender, args);
+        if (sender instanceof ConsoleCommandSender consoleSender && command.getConsoleExecutor() != null) {
+            command.getConsoleExecutor().accept(consoleSender, args);
         }
-        if (sender instanceof Player && command.getPlayerExecutor() != null) {
-            command.getPlayerExecutor().accept((Player) sender, args);
+        if (sender instanceof Player player && command.getPlayerExecutor() != null) {
+            command.getPlayerExecutor().accept(player, args);
         }
 
         return true;

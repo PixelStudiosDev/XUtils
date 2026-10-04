@@ -1,7 +1,7 @@
 package dev.pixelstudios.xutils.menu;
 
-import dev.pixelstudios.xutils.SoundUtil;
-import dev.pixelstudios.xutils.text.TextUtil;
+import dev.pixelstudios.xutils.player.MessageUtil;
+import dev.pixelstudios.xutils.player.SoundUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -16,7 +16,7 @@ public interface MenuAction {
 
     static MenuAction message(String message) {
         return (event, menu) -> {
-            TextUtil.sendMessage(menu.getPlayer(), menu.getPlaceholders().parse(message));
+            MessageUtil.send(menu.getPlayer(), menu.getPlaceholders().parse(message));
         };
     }
 
@@ -40,16 +40,16 @@ public interface MenuAction {
 
     static MenuAction previousPage() {
         return (event, menu) -> {
-            if (menu instanceof PaginatedMenu) {
-                ((PaginatedMenu<?>) menu).previousPage();
+            if (menu instanceof PaginatedMenu<?> paginatedMenu) {
+                paginatedMenu.previousPage();
             }
         };
     }
 
     static MenuAction nextPage() {
         return (event, menu) -> {
-            if (menu instanceof PaginatedMenu) {
-                ((PaginatedMenu<?>) menu).nextPage();
+            if (menu instanceof PaginatedMenu<?> paginatedMenu) {
+                paginatedMenu.nextPage();
             }
         };
     }
@@ -65,27 +65,22 @@ public interface MenuAction {
         String type = parts[0].toLowerCase().trim();
 
         if (parts.length == 1) {
-            switch (type) {
-                case "next-page":
-                    return MenuAction.nextPage();
-                case "previous-page":
-                    return MenuAction.previousPage();
-                case "close":
-                    return MenuAction.close();
-            }
+            return switch (type) {
+                case "next-page" -> MenuAction.nextPage();
+                case "previous-page" -> MenuAction.previousPage();
+                case "close" -> MenuAction.close();
+                default -> null;
+            };
         } else if (parts.length == 2) {
             String args = parts[1].trim();
 
-            switch (type) {
-                case "message":
-                    return MenuAction.message(args);
-                case "console":
-                    return MenuAction.command(args, true);
-                case "command":
-                    return MenuAction.command(args, false);
-                case "sound":
-                    return MenuAction.sound(args);
-            }
+            return switch (type) {
+                case "message" -> MenuAction.message(args);
+                case "console" -> MenuAction.command(args, true);
+                case "command" -> MenuAction.command(args, false);
+                case "sound" -> MenuAction.sound(args);
+                default -> null;
+            };
         }
 
         return null;
