@@ -2,7 +2,6 @@ package dev.pixelstudios.xutils.text;
 
 import dev.pixelstudios.xutils.NumberUtil;
 import dev.pixelstudios.xutils.reflection.VersionUtil;
-import dev.pixelstudios.xutils.XUtils;
 import lombok.experimental.UtilityClass;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.md_5.bungee.api.ChatColor;
@@ -78,18 +77,6 @@ public class TextUtil {
             return "";
         }
         return titleCase(value.name());
-    }
-
-    public static void info(String message) {
-        XUtils.getPlugin().getLogger().info(message);
-    }
-
-    public static void warn(String message) {
-        XUtils.getPlugin().getLogger().warning(message);
-    }
-
-    public static void error(String message) {
-        XUtils.getPlugin().getLogger().severe(message);
     }
 
     public static String stripColor(String text) {

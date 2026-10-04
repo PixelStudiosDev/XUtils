@@ -1,6 +1,7 @@
 package dev.pixelstudios.xutils.menu;
 
 import dev.pixelstudios.xutils.reflection.VersionUtil;
+import dev.pixelstudios.xutils.Log;
 import dev.pixelstudios.xutils.item.ItemBuilder;
 import dev.pixelstudios.xutils.item.ItemUtil;
 import lombok.Getter;
@@ -82,7 +83,7 @@ public abstract class Menu implements InventoryHolder {
 
         item.getSlots().forEach(slot -> {
             if (slot < 0 || slot >= getRows() * 9) {
-                TextUtil.error("Slot " + slot + " is out of bounds for menu '" + getTitle() + "'");
+                Log.error("Slot {} is out of bounds for menu '{}'", slot, getTitle());
                 return;
             }
 
@@ -104,7 +105,7 @@ public abstract class Menu implements InventoryHolder {
         ConfigurationSection section = config.getConfigurationSection("items." + key);
 
         if (section == null) {
-            TextUtil.error("Missing item '" + key + "' in menu '" + getTitle() + "'. To hide this item, set 'slot' to -1 instead.");
+            Log.error("Missing item '{}' in menu '{}'. To hide this item, set 'slot' to -1 instead.", key, getTitle());
             return null;
         }
 
@@ -126,7 +127,7 @@ public abstract class Menu implements InventoryHolder {
         Tasks.sync(() -> {
             if (inventory == null) {
                 if (getRows() < 1 || getRows() > 6) {
-                    TextUtil.error("Invalid row count for menu '" + getTitle() + "' (" + getRows() + ")");
+                    Log.error("Invalid row count for menu '{}' ({})", getTitle(), getRows());
                     return;
                 }
 

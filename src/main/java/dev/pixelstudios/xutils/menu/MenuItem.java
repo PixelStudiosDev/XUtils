@@ -3,7 +3,7 @@ package dev.pixelstudios.xutils.menu;
 import dev.pixelstudios.xutils.player.SoundUtil;
 import dev.pixelstudios.xutils.item.ItemBuilder;
 import dev.pixelstudios.xutils.type.MultiMap;
-import dev.pixelstudios.xutils.text.TextUtil;
+import dev.pixelstudios.xutils.Log;
 import dev.pixelstudios.xutils.text.placeholder.PlaceholderMap;
 import lombok.Getter;
 import org.bukkit.Sound;
@@ -74,7 +74,7 @@ public class MenuItem implements Cloneable {
                         action(string, clickType);
                     });
                 } else {
-                    TextUtil.error("Invalid click type for menu action: " + key);
+                    Log.error("Invalid click type for menu action: {}", key);
                 }
             }
         }
@@ -96,7 +96,7 @@ public class MenuItem implements Cloneable {
         MenuAction action = MenuAction.parse(actionString);
 
         if (action == null) {
-            TextUtil.error("Invalid menu action: " + actionString);
+            Log.error("Invalid menu action: {}", actionString);
             return this;
         }
 

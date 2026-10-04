@@ -1,7 +1,7 @@
 package dev.pixelstudios.xutils.reflection;
 
 import dev.pixelstudios.xutils.XUtils;
-import dev.pixelstudios.xutils.text.TextUtil;
+import dev.pixelstudios.xutils.Log;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -40,7 +40,7 @@ public class VersionUtil {
             MAJOR_VERSION = Integer.parseInt(matcher.group(1));
             MINOR_VERSION = matcher.group(2) != null ? Integer.parseInt(matcher.group(2)) : 0;
         } else {
-            TextUtil.error("Failed to parse Minecraft server version: " + Bukkit.getBukkitVersion());
+            Log.error("Failed to parse Minecraft server version: {}", Bukkit.getBukkitVersion());
             MAJOR_VERSION = MINOR_VERSION = -1;
         }
 

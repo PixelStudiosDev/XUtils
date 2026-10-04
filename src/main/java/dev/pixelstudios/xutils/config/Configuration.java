@@ -3,7 +3,7 @@ package dev.pixelstudios.xutils.config;
 import dev.pixelstudios.xutils.io.FileUtil;
 import dev.pixelstudios.xutils.config.serializer.ConfigSerializer;
 import dev.pixelstudios.xutils.XUtils;
-import dev.pixelstudios.xutils.text.TextUtil;
+import dev.pixelstudios.xutils.Log;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -39,7 +39,7 @@ public class Configuration extends YamlConfiguration {
             if (!file.exists()) {
                 try (InputStream resource = XUtils.getPlugin().getResource(path)) {
                     if (resource == null) {
-                        TextUtil.error("Missing configuration resource: " + path);
+                        Log.error("Missing configuration resource: {}", path);
                         return;
                     }
                     FileUtil.copy(resource, file);
@@ -68,7 +68,7 @@ public class Configuration extends YamlConfiguration {
 
         try (InputStream resource = XUtils.getPlugin().getResource(path)) {
             if (resource == null) {
-                TextUtil.error("Missing configuration resource: " + path);
+                Log.error("Missing configuration resource: {}", path);
                 return false;
             }
             try (InputStreamReader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {

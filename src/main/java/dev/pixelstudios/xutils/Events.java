@@ -11,7 +11,7 @@ import org.bukkit.plugin.EventExecutor;
 import java.util.function.Consumer;
 
 @RequiredArgsConstructor
-public class Events<T extends Event> implements EventExecutor, Listener {
+public final class Events<T extends Event> implements EventExecutor, Listener {
 
     private final Class<T> eventClass;
     private final Consumer<T> handler;

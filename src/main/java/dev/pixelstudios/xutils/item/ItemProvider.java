@@ -5,7 +5,7 @@ import dev.pixelstudios.xutils.config.serializer.AttributeModifierSerializer;
 import dev.pixelstudios.xutils.config.serializer.ConfigSerializer;
 import dev.pixelstudios.xutils.config.serializer.EnchantmentSerializer;
 import dev.pixelstudios.xutils.item.provider.*;
-import dev.pixelstudios.xutils.text.TextUtil;
+import dev.pixelstudios.xutils.Log;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -46,7 +46,7 @@ public abstract class ItemProvider {
             Optional<XMaterial> material = XMaterial.matchXMaterial(item);
 
             if (!material.isPresent()) {
-                TextUtil.error("Invalid material: " + item);
+                Log.error("Invalid material: {}", item);
                 return new ItemBuilder(Material.STONE);
             }
 
@@ -56,7 +56,7 @@ public abstract class ItemProvider {
         ItemBuilder builder = getItem(parts[0].toLowerCase(), parts[1]);
 
         if (builder == null) {
-            TextUtil.error("Invalid item: " + item);
+            Log.error("Invalid item: {}", item);
             return new ItemBuilder(Material.STONE);
         }
 

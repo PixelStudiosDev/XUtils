@@ -1,6 +1,5 @@
 package dev.pixelstudios.xutils;
 
-import dev.pixelstudios.xutils.text.TextUtil;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 
@@ -20,7 +19,7 @@ public class Hooks {
         HOOKS.add(plugin);
         function.run();
 
-        TextUtil.info("Hooked into " + plugin + ".");
+        Log.info("Hooked into {}.", plugin);
 
         return true;
     }

@@ -1,5 +1,6 @@
 package dev.pixelstudios.xutils.text;
 
+import dev.pixelstudios.xutils.Log;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.UtilityClass;
 
@@ -13,7 +14,7 @@ public final class StringComparison {
 
     public static boolean test(String actual, String expected, String operator) {
         if (operator == null) {
-            TextUtil.error("Missing comparison operator");
+            Log.error("Missing comparison operator");
             return false;
         }
 
@@ -21,14 +22,14 @@ public final class StringComparison {
             Operator parsed = Operator.valueOf(operator.trim().toUpperCase(Locale.ROOT));
             return test(actual, expected, parsed);
         } catch (IllegalArgumentException e) {
-            TextUtil.error("Invalid comparison operator: " + operator);
+            Log.error("Invalid comparison operator: {}", operator);
             return false;
         }
     }
 
     public static boolean test(String actual, String expected, Operator operator) {
         if (operator == null) {
-            TextUtil.error("Missing comparison operator");
+            Log.error("Missing comparison operator");
             return false;
         }
         if (actual == null || expected == null) {
@@ -38,10 +39,10 @@ public final class StringComparison {
         try {
             return operator.test(actual, expected);
         } catch (NumberFormatException e) {
-            TextUtil.error("Numeric comparison requires valid integers: " + e.getMessage());
+            Log.error("Numeric comparison requires valid integers: {}", e.getMessage());
             return false;
         } catch (PatternSyntaxException e) {
-            TextUtil.error("Invalid comparison regex: " + e.getMessage());
+            Log.error("Invalid comparison regex: {}", e.getMessage());
             return false;
         }
     }

@@ -1,10 +1,8 @@
-package dev.pixelstudios.xutils.io;
+package dev.pixelstudios.xutils;
 
-import dev.pixelstudios.xutils.Tasks;
-import dev.pixelstudios.xutils.XUtils;
+import dev.pixelstudios.xutils.io.HttpUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import dev.pixelstudios.xutils.text.TextUtil;
 
 @Getter
 public class UpdateChecker {
@@ -23,11 +21,11 @@ public class UpdateChecker {
     }
 
     public void check() {
-        TextUtil.info("Checking for updates...");
+        Log.info("Checking for updates...");
 
         HttpUtil.get(url).thenAccept(response -> {
             if (!response.success()) {
-                TextUtil.warn("Failed to check for updates.");
+                Log.warn("Failed to check for updates.");
                 return;
             }
 
@@ -37,9 +35,9 @@ public class UpdateChecker {
             this.updateAvailable = true;
             this.latestVersion = latest;
 
-            TextUtil.info("There is a new update available: " + latest);
+            Log.info("There is a new update available: {}", latest);
         }).exceptionally(error -> {
-            TextUtil.warn("Failed to check for updates: " + error.getMessage());
+            Log.warn("Failed to check for updates: {}", error.getMessage());
             return null;
         });
     }
