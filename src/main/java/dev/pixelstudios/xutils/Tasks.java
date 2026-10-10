@@ -110,11 +110,6 @@ public class Tasks {
         }, runnable -> async ? repeatAsync(runnable, delay, period) : repeat(runnable, delay, period));
     }
 
-    /**
-     * Schedules a task that returns true when its work is finished, or false to continue.
-     * Completes the future exceptionally on failure and cancels the Bukkit task
-     * when the future completes or is canceled.
-     */
     private static CompletableFuture<Void> schedule(Supplier<Boolean> task, Function<Runnable, BukkitTask> scheduler) {
         CompletableFuture<Void> future = new CompletableFuture<>();
 

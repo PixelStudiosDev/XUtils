@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.world;
+package dev.pixelstudios.xutils.world.cuboid;
 
 import com.cryptomorin.xseries.XBlock;
 import com.cryptomorin.xseries.XMaterial;
@@ -8,14 +8,11 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
 
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Getter
@@ -25,12 +22,14 @@ public class Cuboid implements Iterable<Block> {
     private final int xMin, yMin, zMin;
     private final int xMax, yMax, zMax;
 
-    public Cuboid(Location first, Location second) {
-        if (first == null || second == null) {
-            throw new IllegalArgumentException("Cuboid corners cannot be null");
-        }
+    private final Consumer<Player> onEnter, onExit;
 
-        if (!first.getWorld().equals(second.getWorld())) {
+    private Cuboid(Location first, Location second, Consumer<Player> onEnter, Consumer<Player> onExit) {
+        Objects.requireNonNull(first, "first corner must not be null");
+        Objects.requireNonNull(second, "second corner must not be null");
+
+        if (first.getWorld() == null || second.getWorld() == null
+                || !Objects.equals(first.getWorld(), second.getWorld())) {
             throw new IllegalArgumentException("Cuboid corners must be in the same world");
         }
 
@@ -43,6 +42,25 @@ public class Cuboid implements Iterable<Block> {
         this.xMax = Math.max(first.getBlockX(), second.getBlockX());
         this.yMax = Math.max(first.getBlockY(), second.getBlockY());
         this.zMax = Math.max(first.getBlockZ(), second.getBlockZ());
+
+        this.onEnter = onEnter;
+        this.onExit = onExit;
+    }
+
+    public void triggerEnter(Player player) {
+        if (this.onEnter != null) {
+            this.onEnter.accept(player);
+        }
+    }
+
+    public void triggerExit(Player player) {
+        if (this.onExit != null) {
+            this.onExit.accept(player);
+        }
+    }
+
+    public void destroy() {
+        CuboidManager.get().unregister(this);
     }
 
     public void fill(String material) {
@@ -58,7 +76,7 @@ public class Cuboid implements Iterable<Block> {
 
         List<XMaterial> xMaterials = materials.stream()
                 .map(mat -> XMaterial.matchXMaterial(mat).orElse(XMaterial.STONE))
-                .collect(Collectors.toList());
+                .toList();
 
         for (Block block : this) {
             int index = ThreadLocalRandom.current().nextInt(xMaterials.size());
@@ -75,7 +93,7 @@ public class Cuboid implements Iterable<Block> {
 
         Optional<XMaterial> toXMaterial = XMaterial.matchXMaterial(toMaterial);
 
-        if (fromXMaterials.isEmpty() || !toXMaterial.isPresent()) return;
+        if (fromXMaterials.isEmpty() || toXMaterial.isEmpty()) return;
 
         XMaterial target = toXMaterial.get();
 
@@ -93,7 +111,7 @@ public class Cuboid implements Iterable<Block> {
     public boolean isInside(Location location) {
         if (location == null) return false;
 
-        return location.getWorld().equals(world)
+        return Objects.equals(location.getWorld(), world)
                 && location.getBlockX() >= xMin && location.getBlockX() <= xMax
                 && location.getBlockY() >= yMin && location.getBlockY() <= yMax
                 && location.getBlockZ() >= zMin && location.getBlockZ() <= zMax;
@@ -152,6 +170,8 @@ public class Cuboid implements Iterable<Block> {
 
         private Location first;
         private Location second;
+        private Consumer<Player> onEnter;
+        private Consumer<Player> onExit;
 
         public Builder first(Location first) {
             this.first = first;
@@ -172,14 +192,30 @@ public class Cuboid implements Iterable<Block> {
         }
 
         public boolean isComplete() {
-            return hasFirst() && hasSecond() && first.getWorld().equals(second.getWorld());
+            return hasFirst() && hasSecond()
+                    && first.getWorld() != null
+                    && Objects.equals(first.getWorld(), second.getWorld());
+        }
+
+        public Builder onEnter(Consumer<Player> onEnter) {
+            this.onEnter = onEnter;
+            return this;
+        }
+
+        public Builder onExit(Consumer<Player> onExit) {
+            this.onExit = onExit;
+            return this;
         }
 
         public Cuboid build() {
             if (!isComplete()) {
                 throw new IllegalStateException("Cannot build cuboid, both corners must be set and in the same world");
             }
-            return new Cuboid(first, second);
+
+            Cuboid cuboid = new Cuboid(first, second, onEnter, onExit);
+            CuboidManager.get().register(cuboid);
+
+            return cuboid;
         }
 
         public Builder load(ConfigurationSection section) {

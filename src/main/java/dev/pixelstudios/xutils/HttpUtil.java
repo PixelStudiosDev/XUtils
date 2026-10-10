@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.io;
+package dev.pixelstudios.xutils;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -9,6 +9,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
@@ -19,43 +21,19 @@ import java.util.concurrent.CompletionException;
 @UtilityClass
 public class HttpUtil {
 
-    /**
-     * Performs a GET request to the given URL.
-     * @param url the request URL
-     * @return a response object
-     */
     public static CompletableFuture<Response> get(String url) {
         return get(url, Collections.emptyMap());
     }
 
 
-    /**
-     * Performs a GET request to the given URL.
-     * @param url the request URL
-     * @param headers the request headers
-     * @return a response object
-     */
     public static CompletableFuture<Response> get(String url, Map<String, String> headers) {
         return request("GET", url, null, headers);
     }
 
-    /**
-     * Performs a POST request to the given URL.
-     * @param url the request URL
-     * @param body the request body
-     * @return a response object
-     */
     public static CompletableFuture<Response> post(String url, JsonObject body) {
         return post(url, body, Collections.emptyMap());
     }
 
-    /**
-     * Performs a POST request to the given URL.
-     * @param url the request URL
-     * @param body the request body
-     * @param headers the request headers
-     * @return a response object
-     */
     public static CompletableFuture<Response> post(String url, JsonObject body, Map<String, String> headers) {
         return request("POST", url, body.toString().getBytes(StandardCharsets.UTF_8), headers);
     }
@@ -65,7 +43,7 @@ public class HttpUtil {
             HttpURLConnection connection = null;
 
             try {
-                connection = (HttpURLConnection) new URL(url).openConnection();
+                connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
                 connection.setRequestMethod(method);
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);

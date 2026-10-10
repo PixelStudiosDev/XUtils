@@ -9,18 +9,18 @@ version = '2.0.0'
 repositories {
     mavenCentral()
 
-    maven { url 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
-    maven { url 'https://oss.sonatype.org/content/groups/public/' }
-    maven { url 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
-    maven { url 'https://repo.codemc.org/repository/maven-public/' }
-    maven { url 'https://jitpack.io' }
-    maven { url 'https://maven.enginehub.org/repo/' }
-    maven { url 'https://mvn.lumine.io/repository/maven-public/' }
-    maven { url 'https://repo.oraxen.com/releases' }
-    maven { url 'https://repo.auxilor.io/repository/maven-public/' }
-    maven { url 'https://nexus.phoenixdevt.fr/repository/maven-public/' }
-    maven { url 'https://repo.momirealms.net/releases/' }
-    maven { url 'https://repo.nexomc.com/releases' }
+    maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/' }
+    maven { url = 'https://oss.sonatype.org/content/groups/public/' }
+    maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
+    maven { url = 'https://repo.codemc.org/repository/maven-public/' }
+    maven { url = 'https://jitpack.io' }
+    maven { url = 'https://maven.enginehub.org/repo/' }
+    maven { url = 'https://mvn.lumine.io/repository/maven-public/' }
+    maven { url = 'https://repo.oraxen.com/releases' }
+    maven { url = 'https://repo.auxilor.io/repository/maven-public/' }
+    maven { url = 'https://nexus.phoenixdevt.fr/repository/maven-public/' }
+    maven { url = 'https://repo.momirealms.net/releases/' }
+    maven { url = 'https://repo.nexomc.com/releases' }
 }
 
 dependencies {
@@ -33,14 +33,14 @@ dependencies {
     // Custom items
     compileOnly 'net.Indyuce:MMOItems-API:6.9.5-SNAPSHOT'
     compileOnly 'io.lumine:MythicLib-dist:1.6.2-SNAPSHOT'
-    compileOnly 'com.github.LoneDev6:API-ItemsAdder:3.6.3-beta-14'
+    compileOnly 'beer.devs:itemsadder-api:4.0.18-beta-10'
     compileOnly 'com.willfp:eco:6.74.1'
     compileOnly 'net.momirealms:craft-engine-core:26.9'
     compileOnly 'net.momirealms:craft-engine-bukkit:26.9'
     compileOnly 'com.nexomc:nexo:1.28.0'
     compileOnly 'io.th0rgal:oraxen:1.219.0'
 
-    implementation 'com.github.cryptomorin:XSeries:13.7.1'
+    implementation 'com.github.cryptomorin:XSeries:14.0.0'
 
     compileOnly 'org.projectlombok:lombok:1.18.46'
     annotationProcessor 'org.projectlombok:lombok:1.18.46'

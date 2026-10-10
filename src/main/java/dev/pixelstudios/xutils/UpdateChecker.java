@@ -1,45 +1,145 @@
 package dev.pixelstudios.xutils;
 
-import dev.pixelstudios.xutils.io.HttpUtil;
+import dev.pixelstudios.xutils.text.TextUtil;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.ComponentBuilder;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerJoinEvent;
 
-@Getter
+import java.util.ArrayList;
+import java.util.List;
+
 public class UpdateChecker {
 
+    private static final String SEPARATOR = "&8" + "▬".repeat(60);
+
     private final String url;
+
+    @Getter
     private final String currentVersion;
 
-    private boolean updateAvailable;
-    private String latestVersion;
+    @Getter
+    private volatile String newVersion;
 
-    public UpdateChecker(Source source, int resourceId, int checkEveryXSeconds) {
-        this.url = String.format(source.url, resourceId);
+    private boolean started;
+    private boolean notifyEnabled;
+    private String notifyPermission;
+    private final List<DownloadLink> links = new ArrayList<>();
+
+    public UpdateChecker(Source source, int resourceId) {
+        this.url = source.url.formatted(resourceId);
         this.currentVersion = XUtils.getPlugin().getDescription().getVersion();
-
-        Tasks.repeatAsync(this::check, 0, checkEveryXSeconds * 20L);
     }
 
-    public void check() {
-        Log.info("Checking for updates...");
+    public void start(int checkEverySeconds) {
+        if (started) {
+            throw new IllegalStateException("UpdateChecker is already started");
+        }
+        if (checkEverySeconds <= 0) {
+            throw new IllegalArgumentException("checkEverySeconds must be positive");
+        }
+
+        started = true;
+        Tasks.repeatAsync(this::check, 0, checkEverySeconds * 20L);
+    }
+
+    public UpdateChecker downloadLink(String name, String url) {
+        links.add(new DownloadLink(name, url));
+        return this;
+    }
+
+    public UpdateChecker notifyOnJoin(String permission) {
+        if (notifyEnabled) {
+            throw new IllegalStateException("Update notice is already configured");
+        }
+
+        this.notifyPermission = permission;
+        this.notifyEnabled = true;
+
+        Events.subscribe(PlayerJoinEvent.class, this::onPlayerJoin);
+        return this;
+    }
+
+    public boolean isUpdateAvailable() {
+        return newVersion != null;
+    }
+
+    public void sendUpdateMessage(Player player) {
+        String version = newVersion;
+        if (version == null || !notifyEnabled) return;
+
+        player.spigot().sendMessage(buildMessage(version));
+    }
+
+    private void onPlayerJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        if (notifyPermission != null ? !player.hasPermission(notifyPermission) : !player.isOp()) return;
+
+        Tasks.later(() -> {
+            if (player.isOnline()) {
+                sendUpdateMessage(player);
+            }
+        }, 20L);
+    }
+
+    private void check() {
+        Log.debug("Checking for updates...");
 
         HttpUtil.get(url).thenAccept(response -> {
             if (!response.success()) {
-                Log.warn("Failed to check for updates.");
+                Log.warn("Failed to check for updates. HTTP status: {}", response.code());
                 return;
             }
 
-            String latest = response.body();
-            if (latest.equals(currentVersion)) return;
+            String latest = response.body() == null ? "" : response.body().trim();
 
-            this.updateAvailable = true;
-            this.latestVersion = latest;
+            if (latest.isEmpty() || latest.equals(currentVersion)) return;
 
-            Log.info("There is a new update available: {}", latest);
+            String previous = newVersion;
+            newVersion = latest;
+            if (!latest.equals(previous)) {
+                Log.info("There is a new update available: {}", latest);
+            }
         }).exceptionally(error -> {
-            Log.warn("Failed to check for updates: {}", error.getMessage());
+            Log.warn("Failed to check for updates: {}", error.toString());
             return null;
         });
+    }
+
+    private TextComponent buildMessage(String version) {
+        String pluginName = XUtils.getPlugin().getName();
+
+        TextComponent message = new TextComponent(TextUtil.color(
+                SEPARATOR + "\n"
+                        + "&7Update available for &f" + pluginName + " &7(&c" + currentVersion + "&7→&e" + version + "&7)"
+        ));
+
+        if (!links.isEmpty()) {
+            message.addExtra(TextUtil.color("\n&7Download: "));
+        }
+
+        for (int i = 0; i < links.size(); i++) {
+            DownloadLink link = links.get(i);
+            if (i > 0) {
+                message.addExtra(TextUtil.color("&7 | "));
+            }
+
+            TextComponent clickable = new TextComponent(TextUtil.color("&f" + link.name()));
+            clickable.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link.url()));
+            clickable.setHoverEvent(new HoverEvent(
+                    HoverEvent.Action.SHOW_TEXT,
+                    new ComponentBuilder(TextUtil.color("&8Click to open!")).create()
+            ));
+
+            message.addExtra(clickable);
+        }
+
+        message.addExtra(TextUtil.color("\n" + SEPARATOR));
+        return message;
     }
 
     @RequiredArgsConstructor
@@ -49,5 +149,7 @@ public class UpdateChecker {
 
         private final String url;
     }
+
+    private record DownloadLink(String name, String url) {}
 
 }

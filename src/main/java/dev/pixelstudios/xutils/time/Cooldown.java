@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public final class Cooldown<K> {
 
@@ -11,11 +12,10 @@ public final class Cooldown<K> {
     private final long durationNanos;
 
     public Cooldown(Duration duration) {
-        if (duration == null) {
-            throw new IllegalArgumentException("Duration cannot be null");
-        }
+        Objects.requireNonNull(duration, "duration must not be null");
+
         if (duration.isNegative() || duration.isZero()) {
-            throw new IllegalArgumentException("Duration must be positive");
+            throw new IllegalArgumentException("duration must be positive");
         }
 
         this.durationNanos = duration.toNanos();
@@ -34,41 +34,40 @@ public final class Cooldown<K> {
     }
 
     public boolean tryAcquire(K key) {
-        if (key == null) {
-            throw new IllegalArgumentException("Key cannot be null");
-        }
+        Objects.requireNonNull(key, "key must not be null");
 
         long now = System.nanoTime();
-        Iterator<Map.Entry<K, Long>> iterator = lastAcquired.entrySet().iterator();
+        evictExpired(now);
 
-        while (iterator.hasNext()) {
-            Map.Entry<K, Long> entry = iterator.next();
+        return lastAcquired.putIfAbsent(key, now) == null;
+    }
 
-            if (now - entry.getValue() < durationNanos) {
-                break;
-            }
+    public Duration remaining(K key) {
+        Objects.requireNonNull(key, "key must not be null");
 
-            iterator.remove();
+        Long last = lastAcquired.get(key);
+        if (last == null) {
+            return Duration.ZERO;
         }
 
-        if (lastAcquired.containsKey(key)) {
-            return false;
-        }
-
-        lastAcquired.put(key, now);
-        return true;
+        long left = durationNanos - (System.nanoTime() - last);
+        return left > 0 ? Duration.ofNanos(left) : Duration.ZERO;
     }
 
     public void reset(K key) {
-        if (key == null) {
-            throw new IllegalArgumentException("Key cannot be null");
-        }
-
+        Objects.requireNonNull(key, "key must not be null");
         lastAcquired.remove(key);
     }
 
     public void clear() {
         lastAcquired.clear();
+    }
+
+    private void evictExpired(long now) {
+        Iterator<Long> it = lastAcquired.values().iterator();
+        while (it.hasNext() && (now - it.next() >= durationNanos)) {
+            it.remove();
+        }
     }
 
 }

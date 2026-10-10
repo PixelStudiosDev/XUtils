@@ -1,4 +1,4 @@
-package dev.pixelstudios.xutils.io;
+package dev.pixelstudios.xutils;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -23,11 +23,6 @@ import java.util.zip.ZipOutputStream;
 @UtilityClass
 public class FileUtil {
 
-    /**
-     * Copy an input stream to a file.
-     * @param inputStream the input stream
-     * @param target the target file
-     */
     public static void copy(InputStream inputStream, File target) {
         target.getParentFile().mkdirs();
         try {
@@ -37,11 +32,6 @@ public class FileUtil {
         }
     }
 
-    /**
-     * Create a file if it doesn't exist.
-     * @param file the file
-     * @return the created file
-     */
     public static File create(File file) {
         if (file.exists()) return file;
 
@@ -54,11 +44,6 @@ public class FileUtil {
         return file;
     }
 
-    /**
-     * Copy a file or directory to another location.
-     * @param source the source file or directory
-     * @param target the target file or directory
-     */
     public static void copy(File source, File target) {
         Path sourcePath = source.toPath();
         Path targetPath = target.toPath();
@@ -85,10 +70,6 @@ public class FileUtil {
         }
     }
 
-    /**
-     * Delete a file or directory.
-     * @param file the file or directory
-     */
     public static void delete(File file) {
         if (!file.exists()) return;
         try (Stream<Path> walk = Files.walk(file.toPath())) {
@@ -98,11 +79,6 @@ public class FileUtil {
         }
     }
 
-    /**
-     * Write a string to a file.
-     * @param file the file
-     * @param content the content to write
-     */
     public static void write(File file, String content) {
         file.getParentFile().mkdirs();
         try {
@@ -112,11 +88,6 @@ public class FileUtil {
         }
     }
 
-    /**
-     * Read a file to a string.
-     * @param file the file
-     * @return the file content
-     */
     public static String read(File file) {
         try {
             return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
@@ -126,23 +97,12 @@ public class FileUtil {
         return null;
     }
 
-    /**
-     * Read a file to a JsonObject.
-     * @param file the file
-     * @return the JsonObject
-     */
     public JsonObject readJson(File file) {
         String content = read(file);
         if (content == null) return null;
         return JsonParser.parseString(content).getAsJsonObject();
     }
 
-    /**
-     * Create a zip archive from a file or directory.
-     * @param source the source file or directory
-     * @param target the target zip file
-     * @param comment the zip comment
-     */
     public static void zipFolder(File source, File target, String comment) {
         try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(target.toPath()))) {
             zos.setLevel(Deflater.BEST_COMPRESSION);

@@ -18,13 +18,15 @@ public final class StringComparison {
             return false;
         }
 
+        Operator parsed;
         try {
-            Operator parsed = Operator.valueOf(operator.trim().toUpperCase(Locale.ROOT));
-            return test(actual, expected, parsed);
+            parsed = Operator.valueOf(operator.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            Log.error("Invalid comparison operator: {}", operator);
+            Log.warn("Invalid comparison operator: {}", operator);
             return false;
         }
+
+        return test(actual, expected, parsed);
     }
 
     public static boolean test(String actual, String expected, Operator operator) {
@@ -39,10 +41,10 @@ public final class StringComparison {
         try {
             return operator.test(actual, expected);
         } catch (NumberFormatException e) {
-            Log.error("Numeric comparison requires valid integers: {}", e.getMessage());
+            Log.warn("Numeric comparison requires valid integers: {}", e.getMessage());
             return false;
         } catch (PatternSyntaxException e) {
-            Log.error("Invalid comparison regex: {}", e.getMessage());
+            Log.warn("Invalid comparison regex: {}", e.getMessage());
             return false;
         }
     }

@@ -1,7 +1,7 @@
 package dev.pixelstudios.xutils.player;
 
 import com.google.gson.JsonObject;
-import dev.pixelstudios.xutils.io.HttpUtil;
+import dev.pixelstudios.xutils.HttpUtil;
 import lombok.experimental.UtilityClass;
 
 import java.util.HashMap;
@@ -18,11 +18,6 @@ public class SkinUtil {
 
     public record SkinProperties(UUID uuid, String value, String signature) {}
 
-    /**
-     * Fetches the skin properties from the given texture url.
-     * @param url the url of the texture
-     * @return the properties of the skin
-     */
     public static CompletableFuture<SkinProperties> fetchSkin(String url) {
         if (CACHE.containsKey(url)) {
             return CompletableFuture.completedFuture(CACHE.get(url));

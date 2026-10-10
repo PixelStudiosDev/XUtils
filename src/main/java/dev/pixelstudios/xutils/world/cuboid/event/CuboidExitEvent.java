@@ -1,0 +1,33 @@
+package dev.pixelstudios.xutils.world.cuboid.event;
+
+import dev.pixelstudios.xutils.world.cuboid.Cuboid;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
+import org.bukkit.event.HandlerList;
+
+@Getter
+@RequiredArgsConstructor
+public class CuboidExitEvent extends Event implements Cancellable {
+
+    private static final HandlerList HANDLERS = new HandlerList();
+
+    private final Player player;
+    private final Cuboid cuboid;
+
+    @Setter
+    private boolean cancelled;
+
+    @Override
+    public HandlerList getHandlers() {
+        return HANDLERS;
+    }
+
+    public static HandlerList getHandlerList() {
+        return HANDLERS;
+    }
+
+}

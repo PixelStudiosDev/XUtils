@@ -1,6 +1,6 @@
 package dev.pixelstudios.xutils.config;
 
-import dev.pixelstudios.xutils.io.FileUtil;
+import dev.pixelstudios.xutils.FileUtil;
 import dev.pixelstudios.xutils.config.serializer.ConfigSerializer;
 import dev.pixelstudios.xutils.XUtils;
 import dev.pixelstudios.xutils.Log;
