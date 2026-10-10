@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
 
+/** Defines a custom PlaceholderAPI placeholder and its argument parser. */
 @RequiredArgsConstructor
 public class PAPIPlaceholder {
 
@@ -19,21 +20,25 @@ public class PAPIPlaceholder {
 
     private BiFunction<Player, Map<String, Object>, String> parser;
 
+    /** Sets the ordered arguments expected after this placeholder's identifier. */
     public PAPIPlaceholder arguments(Argument... arguments) {
         this.arguments = arguments;
         return this;
     }
 
+    /** Sets a parser that returns the placeholder result as text. */
     public PAPIPlaceholder parseString(BiFunction<Player, Map<String, Object>, String> parser) {
         this.parser = parser;
         return this;
     }
 
+    /** Sets a parser that returns a numeric placeholder result. */
     public PAPIPlaceholder parseNumber(BiFunction<Player, Map<String, Object>, Number> parser) {
         this.parser = (player, args) -> String.valueOf(parser.apply(player, args));
         return this;
     }
 
+    /** Parses an input string, returning {@code null} if no parser is configured or the input does not match its arguments. */
     public String parse(Player player, String input) {
         if (parser == null) return null;
 

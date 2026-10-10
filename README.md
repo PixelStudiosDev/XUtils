@@ -4,6 +4,8 @@
 
 Small utility library for Spigot plugins.
 
+[Javadocs](https://jitpack.io/dev/pixelstudios/XUtils/latest/javadoc/)
+
 ## Requirements
 
 - Spigot / Paper 1.8.8+

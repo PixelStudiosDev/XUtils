@@ -17,10 +17,12 @@ import java.lang.invoke.MethodType;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/** Provides server-version checks and compatibility wrappers for Bukkit APIs. */
 @UtilityClass
 @SuppressWarnings("deprecation")
 public class VersionUtil {
 
+    /** Parsed major and minor components of the running server version, or {@code -1} if parsing failed. */
     public static int MAJOR_VERSION, MINOR_VERSION;
 
     private static final MethodHandle ITEM_META_SPIGOT;
@@ -114,14 +116,17 @@ public class VersionUtil {
         INVENTORY_VIEW_SET_TITLE = setTitle;
     }
 
+    /** Returns whether the server's major version is at least the specified version. */
     public static boolean supports(int major) {
         return MAJOR_VERSION >= major;
     }
 
+    /** Returns whether the server version is at least the specified major and minor version. */
     public static boolean supports(int major, int minor) {
         return MAJOR_VERSION > major || (MAJOR_VERSION == major && MINOR_VERSION >= minor);
     }
 
+    /** Sets the unbreakable flag using the API available on the current server version. */
     public static void setUnbreakable(ItemMeta meta, boolean unbreakable) {
         if (supports(12)) {
             meta.setUnbreakable(unbreakable);
@@ -135,6 +140,7 @@ public class VersionUtil {
         }
     }
 
+    /** Applies an effect using the legacy splash-potion API when available. */
     public static void applyLegacySplashPotion(ItemStack item, PotionEffect effect) {
         if (!HAS_LEGACY_POTION) return;
 
@@ -151,6 +157,7 @@ public class VersionUtil {
         }
     }
 
+    /** Changes an open inventory title when supported by the server version. */
     public static void setInventoryTitle(InventoryView view, String title) {
         if (!supports(20)) return;
 
@@ -165,6 +172,7 @@ public class VersionUtil {
         }
     }
 
+    /** Makes a target player visible to a viewer using the version-compatible API. */
     public static void showPlayer(Player viewer, Player target) {
         if (supports(12)) {
             viewer.showPlayer(XUtils.getPlugin(), target);
@@ -173,6 +181,7 @@ public class VersionUtil {
         }
     }
 
+    /** Hides a target player from a viewer using the version-compatible API. */
     public static void hidePlayer(Player viewer, Player target) {
         if (supports(12)) {
             viewer.hidePlayer(XUtils.getPlugin(), target);
@@ -181,6 +190,7 @@ public class VersionUtil {
         }
     }
 
+    /** Sets whether a target player is visible to a viewer. */
     public static void setVisibility(Player viewer, Player target, boolean visible) {
         if (visible) {
             showPlayer(viewer, target);

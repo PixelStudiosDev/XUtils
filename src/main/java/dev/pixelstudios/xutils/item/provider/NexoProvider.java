@@ -5,6 +5,7 @@ import com.nexomc.nexo.items.ItemBuilder;
 import dev.pixelstudios.xutils.item.ItemProvider;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by Nexo. */
 public class NexoProvider extends ItemProvider {
 
     @Override

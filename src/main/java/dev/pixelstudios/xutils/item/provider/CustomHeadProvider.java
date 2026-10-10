@@ -5,6 +5,7 @@ import com.cryptomorin.xseries.profiles.objects.Profileable;
 import dev.pixelstudios.xutils.item.ItemProvider;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom player head identifiers. */
 public class CustomHeadProvider extends ItemProvider {
 
     @Override

@@ -9,6 +9,7 @@ import org.bukkit.command.CommandMap;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Registers and looks up commands created with {@link CommandBuilder}. */
 @Getter @Setter
 public final class CommandManager {
 
@@ -23,16 +24,19 @@ public final class CommandManager {
         this.commandMap = (CommandMap) ReflectionUtil.getFieldValue(Bukkit.getServer().getClass(), "commandMap", Bukkit.getServer());
     }
 
+    /** Registers a command with Bukkit and stores it by its primary name. */
     public CommandWrapper register(CommandWrapper command) {
         commands.put(command.getName(), command);
         commandMap.register(command.getPlugin().getName(), command);
         return command;
     }
 
+    /** Returns a registered command by name, or {@code null} if it is unknown. */
     public CommandWrapper getCommand(String name) {
         return commands.get(name.toLowerCase());
     }
 
+    /** Returns the shared command manager instance. */
     public static CommandManager get() {
         if (instance == null) {
             instance = new CommandManager();

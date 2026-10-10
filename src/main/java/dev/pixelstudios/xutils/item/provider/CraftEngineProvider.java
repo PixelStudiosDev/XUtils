@@ -6,6 +6,7 @@ import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by CraftEngine. */
 public class CraftEngineProvider extends ItemProvider {
 
     @Override

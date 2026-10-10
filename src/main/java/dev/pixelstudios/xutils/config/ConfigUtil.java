@@ -8,9 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/** Helpers for reading lists of nested configuration sections. */
 @UtilityClass
 public class ConfigUtil {
 
+    /** Converts a list of maps at a path to configuration sections. */
     public List<ConfigurationSection> getSectionList(ConfigurationSection config, String path) {
         List<ConfigurationSection> sections = new ArrayList<>();
 
@@ -21,6 +23,7 @@ public class ConfigUtil {
         return sections;
     }
 
+    /** Returns each immediate child key's configuration section, or {@code null} when it is not a section. */
     public List<ConfigurationSection> getSubSections(ConfigurationSection config) {
         List<ConfigurationSection> sections = new ArrayList<>();
 

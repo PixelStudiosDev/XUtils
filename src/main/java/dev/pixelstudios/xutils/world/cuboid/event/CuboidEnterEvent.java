@@ -9,6 +9,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
+/** Cancellable event fired when a player enters a cuboid. */
 @Getter
 @RequiredArgsConstructor
 public class CuboidEnterEvent extends Event implements Cancellable {
@@ -21,11 +22,13 @@ public class CuboidEnterEvent extends Event implements Cancellable {
     @Setter
     private boolean cancelled;
 
+    /** Returns the handler list shared by this event type. */
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;
     }
 
+    /** Returns the handler list shared by this event type. */
     public static HandlerList getHandlerList() {
         return HANDLERS;
     }

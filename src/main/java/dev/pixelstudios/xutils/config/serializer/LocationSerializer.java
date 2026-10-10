@@ -5,10 +5,16 @@ import org.bukkit.Location;
 
 import java.text.DecimalFormat;
 
+/** Serializes world locations and their coordinates. */
 public class LocationSerializer implements Serializer<Location> {
 
     private final DecimalFormat formatter = new DecimalFormat("#.##");
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws NullPointerException if the location has no world
+     */
     @Override
     public String serialize(Location location) {
         StringBuilder builder = new StringBuilder();
@@ -26,6 +32,12 @@ public class LocationSerializer implements Serializer<Location> {
         return builder.toString();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the value does not contain four or six colon-separated fields
+     * @throws NumberFormatException if a coordinate, yaw, or pitch is not numeric
+     */
     @Override
     public Location deserialize(String serialized) {
         String[] split = serialized.replace(" ", "").split(":");

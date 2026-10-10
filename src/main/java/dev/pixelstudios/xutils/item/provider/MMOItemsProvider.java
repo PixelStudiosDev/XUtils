@@ -4,6 +4,7 @@ import dev.pixelstudios.xutils.item.ItemProvider;
 import net.Indyuce.mmoitems.MMOItems;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by MMOItems. */
 public class MMOItemsProvider extends ItemProvider {
 
     @Override

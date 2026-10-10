@@ -8,14 +8,35 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+/** Strategy for reading and writing string tags on item stacks. */
 public interface TagHandler {
 
+    /** Stores a string tag on the item using a key in the plugin's namespace. */
     ItemStack set(ItemStack item, String key, String value);
+
+    /**
+     * Stores a string tag on the item using the supplied namespaced key.
+     *
+     * @throws UnsupportedOperationException if this handler does not support namespaced keys
+     */
     ItemStack set(ItemStack item, NamespacedKey key, String value);
 
+    /**
+     * Reads a string tag from the item using a key in the plugin's namespace.
+     *
+     * @return {@code null} if the tag does not exist
+     */
     String get(ItemStack item, String key);
+
+    /**
+     * Reads a string tag from the item using the supplied namespaced key.
+     *
+     * @return {@code null} if the tag does not exist
+     * @throws UnsupportedOperationException if this handler does not support namespaced keys
+     */
     String get(ItemStack item, NamespacedKey key);
 
+    /** Creates a handler that stores tags in the item's persistent data container. */
     static TagHandler modern() {
         return new TagHandler() {
 
@@ -48,6 +69,7 @@ public interface TagHandler {
         };
     }
 
+    /** Creates a handler that stores tags through the legacy NBT API; its namespaced-key methods are unsupported. */
     static TagHandler legacy() {
         return new TagHandler() {
 
@@ -79,6 +101,7 @@ public interface TagHandler {
         };
     }
 
+    /** Returns the configured tag handler, or chooses one based on the server version. */
     static TagHandler handler() {
         if (XUtils.getCustomTagHandler() != null) {
             return XUtils.getCustomTagHandler();

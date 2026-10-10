@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+/** Adapter for parsing custom item identifiers supplied by optional plugins. */
 public abstract class ItemProvider {
 
     private static final Map<String, ItemProvider> PROVIDERS = new HashMap<>();
@@ -33,12 +34,14 @@ public abstract class ItemProvider {
         register(new CraftEngineProvider());
     }
 
+    /** Registers a provider for each identifier returned by {@link #getIds()}. */
     public static void register(ItemProvider provider) {
         for (String id : provider.getIds()) {
             PROVIDERS.put(id, provider);
         }
     }
 
+    /** Parses a material or provider-qualified identifier into an item builder, falling back to stone if it is unknown. */
     public static ItemBuilder parse(String item) {
         String[] parts = item.split(":", 2);
 
@@ -63,6 +66,7 @@ public abstract class ItemProvider {
         return builder;
     }
 
+    /** Finds the custom identifier associated with an item, or {@code null} if none matches. */
     public static String lookupCustomId(ItemStack item) {
         for (ItemProvider provider : PROVIDERS.values()) {
             if (!provider.isEnabled()) continue;
@@ -83,6 +87,11 @@ public abstract class ItemProvider {
         return new ItemBuilder(stack);
     }
 
+    /**
+     * Builds an item from configuration, using a fallback when no material is specified.
+     *
+     * @throws IllegalArgumentException if the section has no {@code material} and {@code fallbackItem} is null
+     */
     public static ItemBuilder fromConfig(ConfigurationSection section, ItemBuilder fallbackItem) {
         if (!section.isString("material") && fallbackItem == null) {
             throw new IllegalArgumentException("Missing material property");
@@ -141,24 +150,32 @@ public abstract class ItemProvider {
 
         for (String enchantment : section.getStringList("enchantments")) {
             EnchantmentSerializer.EnchantmentWrapper wrapper = ConfigSerializer.deserialize(enchantment, EnchantmentSerializer.EnchantmentWrapper.class);
-            builder.enchant(wrapper.getEnchantment(), wrapper.getLevel());
+            builder.enchant(wrapper.enchantment(), wrapper.level());
         }
 
         for (String modifier : section.getStringList("modifiers")) {
             AttributeModifierSerializer.AttributeModifierWrapper wrapper = ConfigSerializer.deserialize(modifier, AttributeModifierSerializer.AttributeModifierWrapper.class);
-            builder.modifier(wrapper.getAttribute(), wrapper.getModifier());
+            builder.modifier(wrapper.attribute(), wrapper.modifier());
         }
 
         return builder;
     }
 
+    /** Returns whether the plugin backing this provider is available. */
     public boolean isEnabled() {
         return getPlugin() == null || Bukkit.getPluginManager().isPluginEnabled(getPlugin());
     }
 
+    /** Returns the identifier prefixes handled by this provider. */
     public abstract String[] getIds();
+
+    /** Returns the plugin name required by this provider, or {@code null} when none is required. */
     public abstract String getPlugin();
+
+    /** Resolves a provider-specific item identifier to an item stack. */
     public abstract ItemStack getItem(String item);
+
+    /** Returns the provider-specific identifier for an item, or {@code null} when it is not handled. */
     public abstract String getItemKey(ItemStack item);
 
 }

@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+/** Base class for inventory menus with configurable items and periodic updates. */
 @Getter
 public abstract class Menu implements InventoryHolder {
 
@@ -53,6 +54,7 @@ public abstract class Menu implements InventoryHolder {
     @Setter
     private boolean allowCustomItems = true;
 
+    /** Creates a menu for a player using the specified inventory type. */
     public Menu(Player player, InventoryType type) {
         this.player = player;
         this.inventoryType = type;
@@ -63,19 +65,23 @@ public abstract class Menu implements InventoryHolder {
         MenuListener.register();
     }
 
+    /** Creates a chest menu for a player using the supplied configuration section. */
     public Menu(Player player, ConfigurationSection section) {
         this(player, InventoryType.CHEST);
         this.config = section;
     }
 
+    /** Creates an unconfigured chest menu for a player. */
     public Menu(Player player) {
         this(player, InventoryType.CHEST);
     }
 
+    /** Returns the menu item assigned to a slot, or {@code null} when empty. */
     public MenuItem getItem(int slot) {
         return items.get(slot);
     }
 
+    /** Assigns a menu item to all of its configured slots. */
     public MenuItem setItem(MenuItem item) {
         if (item.getSlots().contains(-1)) {
             return item;
@@ -93,10 +99,12 @@ public abstract class Menu implements InventoryHolder {
         return item;
     }
 
+    /** Loads and assigns an item by key from the menu configuration. */
     public MenuItem setItem(String key) {
         return setItem(key, null);
     }
 
+    /** Loads and assigns a configured item, using a fallback builder if needed. */
     public MenuItem setItem(String key, ItemBuilder fallbackItem) {
         if (itemCache.containsKey(key)) {
             return setItem(itemCache.get(key).clone());
@@ -115,6 +123,7 @@ public abstract class Menu implements InventoryHolder {
         return setItem(item.clone());
     }
 
+    /** Assigns an item to every border slot of the menu. */
     public void fillBorders(MenuItem item) {
         for (int i = 0; i < getRows() * 9; i++) {
             if (i < 9 || i % 9 == 0 || i % 9 == 8 || i >= getRows() * 9 - 9) {
@@ -123,6 +132,7 @@ public abstract class Menu implements InventoryHolder {
         }
     }
 
+    /** Opens the menu for its player and starts automatic updates when enabled. */
     public void open() {
         Tasks.sync(() -> {
             if (inventory == null) {
@@ -149,10 +159,12 @@ public abstract class Menu implements InventoryHolder {
         });
     }
 
+    /** Closes the player's inventory. */
     public void close() {
         player.closeInventory();
     }
 
+    /** Rebuilds displayed items by calling {@link #update()} and applying placeholders. */
     public void updateInventory() {
         items.clear();
 
@@ -178,26 +190,33 @@ public abstract class Menu implements InventoryHolder {
         updateTitle();
     }
 
+    /** Adds slots that players may move items through without menu updates overwriting them. */
     public void addDraggableSlots(Integer... slots) {
         draggableSlots.addAll(Arrays.asList(slots));
     }
 
+    /** Adds placeholder values that are parsed in menu titles and items. */
     public void addPlaceholders(PlaceholderMap map) {
         placeholders.merge(map);
     }
 
+    /** Returns the configured row count, defaulting to six rows. */
     public int getRows() {
         return config != null ? config.getInt("rows", 6) : 6;
     }
 
+    /** Returns the configured menu title, defaulting to {@code Menu}. */
     public String getTitle() {
         return config != null ? config.getString("title", "Menu") : "Menu";
     }
 
+    /** Called by the menu listener when this menu is closed. */
     public void onClose() {}
 
+    /** Updates this menu's contents before its configured items and placeholders are applied. */
     public abstract void update();
 
+    /** Returns the Bukkit inventory created for this menu. */
     @Override
     public Inventory getInventory() {
         return inventory;

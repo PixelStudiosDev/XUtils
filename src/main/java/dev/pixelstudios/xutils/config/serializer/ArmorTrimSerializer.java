@@ -3,8 +3,14 @@ package dev.pixelstudios.xutils.config.serializer;
 import org.bukkit.Registry;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 
+/** Serializes armor trim patterns and materials. */
 public class ArmorTrimSerializer implements Serializer<ArmorTrim> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the serialized value does not contain a material and pattern separated by {@code :}
+     */
     @Override
     public ArmorTrim deserialize(String serialized) {
         String[] split = serialized.split(":");

@@ -4,8 +4,14 @@ import com.cryptomorin.xseries.XPotion;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+/** Serializes potion effect type, duration, and amplifier values. */
 public class PotionEffectSerializer implements Serializer<PotionEffect> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws NumberFormatException if the duration or amplifier field is not an integer
+     */
     @Override
     public PotionEffect deserialize(String serialized) {
         String[] effect = serialized.split(":");

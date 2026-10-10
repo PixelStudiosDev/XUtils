@@ -4,6 +4,7 @@ import dev.lone.itemsadder.api.CustomStack;
 import dev.pixelstudios.xutils.item.ItemProvider;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by ItemsAdder. */
 public class ItemsAdderProvider extends ItemProvider {
 
     @Override

@@ -2,8 +2,6 @@ package dev.pixelstudios.xutils.config.serializer;
 
 import dev.pixelstudios.xutils.reflection.VersionUtil;
 import dev.pixelstudios.xutils.XUtils;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
@@ -13,8 +11,15 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 
 import java.util.UUID;
 
+/** Serializes attribute modifiers and their wrapper representation. */
 public class AttributeModifierSerializer implements Serializer<AttributeModifierSerializer.AttributeModifierWrapper> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the serialized value does not contain an attribute and numeric amount separated by {@code :}
+     * @throws NumberFormatException if the amount is not a valid number
+     */
     @Override
     public AttributeModifierWrapper deserialize(String serialized) {
         String[] split = serialized.split(":");
@@ -45,13 +50,7 @@ public class AttributeModifierSerializer implements Serializer<AttributeModifier
         return new AttributeModifierWrapper(attribute, modifier);
     }
 
-    @Getter
-    @RequiredArgsConstructor
-    public static class AttributeModifierWrapper {
-
-        private final Attribute attribute;
-        private final AttributeModifier modifier;
-
-    }
+    /** Holds an attribute and the modifier to serialize together. */
+    public record AttributeModifierWrapper(Attribute attribute, AttributeModifier modifier) {}
 
 }

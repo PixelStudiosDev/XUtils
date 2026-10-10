@@ -14,11 +14,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/** Text helpers for colors, placeholders, casing, and display formatting. */
 @UtilityClass
 public class TextUtil {
 
     private static final Pattern HEX_PATTERN = Pattern.compile("#([A-Fa-f0-9]{6})");
 
+    /** Translates legacy color codes and supported hexadecimal color codes. */
     public static String color(String text) {
         if (VersionUtil.supports(16)) {
             Matcher matcher = HEX_PATTERN.matcher(text);
@@ -31,10 +33,12 @@ public class TextUtil {
         return ChatColor.translateAlternateColorCodes('&', text);
     }
 
+    /** Translates color codes in each string. */
     public static List<String> color(List<String> text) {
         return text.stream().map(TextUtil::color).collect(Collectors.toList());
     }
 
+    /** Resolves PlaceholderAPI tokens when the plugin is enabled. */
     public static String parsePlaceholders(OfflinePlayer player, String text) {
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             return PlaceholderAPI.setPlaceholders(player, text);
@@ -42,6 +46,7 @@ public class TextUtil {
         return text;
     }
 
+    /** Uppercases the first character and lowercases the rest of a string. */
     public static String capitalize(String text) {
         if (text == null || text.isEmpty()) {
             return text;
@@ -49,6 +54,7 @@ public class TextUtil {
         return text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1).toLowerCase(Locale.ROOT);
     }
 
+    /** Converts words separated by whitespace, underscores, or hyphens to title case. */
     public static String titleCase(String text) {
         if (text == null || text.isEmpty()) {
             return text;
@@ -72,6 +78,7 @@ public class TextUtil {
         return builder.toString().stripTrailing();
     }
 
+    /** Formats an enum constant as title-case text. */
     public static String formatEnum(Enum<?> value) {
         if (value == null) {
             return "";
@@ -79,10 +86,12 @@ public class TextUtil {
         return titleCase(value.name());
     }
 
+    /** Removes color codes from text after translating supported codes. */
     public static String stripColor(String text) {
         return ChatColor.stripColor(color(text));
     }
 
+    /** Adds leading spaces to center a message using Minecraft's default font widths. */
     public static String getCenteredMessage(String message) {
         if (message == null || message.isEmpty()) return "";
 
@@ -120,6 +129,7 @@ public class TextUtil {
         return builder + message;
     }
 
+    /** Creates a colorized progress bar with progress clamped from 0 to 1. */
     public static String getProgressBar(double progress, String filled, String empty, int length) {
         if (length <= 0) {
             return "";

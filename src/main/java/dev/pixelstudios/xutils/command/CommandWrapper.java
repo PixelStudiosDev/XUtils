@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
+/** Registered Bukkit command wrapper with support for nested subcommands. */
 @Getter
 public final class CommandWrapper extends Command implements PluginIdentifiableCommand {
 
@@ -65,28 +66,34 @@ public final class CommandWrapper extends Command implements PluginIdentifiableC
         this.consoleOnly = consoleExecutor != null && executor == null && playerExecutor == null;
     }
 
+    /** Returns the child command with the given name or alias, if present. */
     public CommandWrapper getSubCommand(String name) {
         return this.subCommands.get(name.toLowerCase());
     }
 
+    /** Returns the child commands registered directly under this command. */
     public Collection<CommandWrapper> getSubCommands() {
         return this.subCommands.values();
     }
 
+    /** Returns whether the sender satisfies this command's permission requirement. */
     public boolean hasPermission(CommandSender sender) {
         return getPermission() == null || sender.hasPermission(getPermission());
     }
 
+    /** Dispatches this command through its configured handler. */
     @Override
     public boolean execute(CommandSender sender, String commandLabel, String[] args) {
         return this.commandHandler.execute(sender, args);
     }
 
+    /** Delegates tab completion to the configured handler. */
     @Override
     public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
         return this.commandHandler.tabComplete(sender, args);
     }
 
+    /** Returns the plugin that owns this command. */
     @Override
     public Plugin getPlugin() {
         return XUtils.getPlugin();

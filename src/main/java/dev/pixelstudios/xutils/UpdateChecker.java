@@ -13,9 +13,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Checks a release endpoint and can notify players when a newer version is found. */
 public class UpdateChecker {
 
-    private static final String SEPARATOR = "&8" + "▬".repeat(60);
+    private static final String SEPARATOR = "&8" + "▬".repeat(55);
 
     private final String url;
 
@@ -30,11 +31,23 @@ public class UpdateChecker {
     private String notifyPermission;
     private final List<DownloadLink> links = new ArrayList<>();
 
+    /**
+     * Creates a checker for the given source and resource identifier.
+     *
+     * @throws NullPointerException if {@code source} is null
+     * @throws IllegalStateException if XUtils has not been initialized and its plugin cannot be resolved
+     */
     public UpdateChecker(Source source, int resourceId) {
         this.url = source.url.formatted(resourceId);
         this.currentVersion = XUtils.getPlugin().getDescription().getVersion();
     }
 
+    /**
+     * Starts periodic update checks using the specified interval in seconds.
+     *
+     * @throws IllegalStateException if this checker has already been started
+     * @throws IllegalArgumentException if {@code checkEverySeconds} is not positive
+     */
     public void start(int checkEverySeconds) {
         if (started) {
             throw new IllegalStateException("UpdateChecker is already started");
@@ -47,11 +60,17 @@ public class UpdateChecker {
         Tasks.repeatAsync(this::check, 0, checkEverySeconds * 20L);
     }
 
+    /** Adds a download link to the update notification. */
     public UpdateChecker downloadLink(String name, String url) {
         links.add(new DownloadLink(name, url));
         return this;
     }
 
+    /**
+     * Enables join notifications, gated by a permission or operator status when {@code permission} is null.
+     *
+     * @throws IllegalStateException if join notifications have already been enabled
+     */
     public UpdateChecker notifyOnJoin(String permission) {
         if (notifyEnabled) {
             throw new IllegalStateException("Update notice is already configured");
@@ -64,10 +83,12 @@ public class UpdateChecker {
         return this;
     }
 
+    /** Returns whether a newer version has been found. */
     public boolean isUpdateAvailable() {
         return newVersion != null;
     }
 
+    /** Sends the current update notice to a player when notifications are enabled. */
     public void sendUpdateMessage(Player player) {
         String version = newVersion;
         if (version == null || !notifyEnabled) return;
@@ -115,7 +136,7 @@ public class UpdateChecker {
 
         TextComponent message = new TextComponent(TextUtil.color(
                 SEPARATOR + "\n"
-                        + "&7Update available for &f" + pluginName + " &7(&c" + currentVersion + "&7→&e" + version + "&7)"
+                        + "&7Update available for &f" + pluginName + " &7(&e" + version + "&7)"
         ));
 
         if (!links.isEmpty()) {
@@ -142,6 +163,7 @@ public class UpdateChecker {
         return message;
     }
 
+    /** Supported public update endpoints. */
     @RequiredArgsConstructor
     public enum Source {
         SPIGOT("https://api.spigotmc.org/legacy/update.php?resource=%s"),

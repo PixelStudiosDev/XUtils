@@ -5,6 +5,7 @@ import io.th0rgal.oraxen.api.OraxenItems;
 import io.th0rgal.oraxen.items.ItemBuilder;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by Oraxen. */
 public class OraxenProvider extends ItemProvider {
 
     @Override

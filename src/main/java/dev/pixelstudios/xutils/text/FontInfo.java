@@ -7,6 +7,7 @@ import java.util.Arrays;
 
 @Getter
 @RequiredArgsConstructor
+/** Character widths used by Minecraft's default font for message alignment. */
 public enum FontInfo {
 
     A('A', 5), a('a', 5), A_SMALL('ᴀ', 5),
@@ -88,6 +89,7 @@ public enum FontInfo {
     private final char character;
     private final int length;
 
+    /** Returns the character width when rendered in bold. */
     public int getBoldLength() {
         if (this == FontInfo.SPACE) {
             return getLength();
@@ -95,10 +97,12 @@ public enum FontInfo {
         return length + 1;
     }
 
+    /** Returns font metrics for a character, or a fallback metric when unknown. */
     public static FontInfo getFontInfo(char character) {
         return Arrays.stream(VALUES).filter(font -> font.getCharacter() == character).findAny().orElse(FontInfo.DEFAULT);
     }
 
+    /** Returns the default-font width of a string, excluding formatting codes. */
     public static int getLength(String text) {
         int length = 0;
         for (char c : text.toCharArray()) {

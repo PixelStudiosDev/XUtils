@@ -3,8 +3,15 @@ package dev.pixelstudios.xutils.config.serializer;
 import org.bukkit.Color;
 import org.bukkit.DyeColor;
 
+/** Serializes Bukkit colors using a text representation. */
 public class ColorSerializer implements Serializer<Color> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws IllegalArgumentException if the value is not a supported color representation or its RGB components are out of range
+     * @throws NumberFormatException if a hexadecimal or RGB component is not numeric
+     */
     @Override
     public Color deserialize(String serialized) {
         serialized = serialized.trim();

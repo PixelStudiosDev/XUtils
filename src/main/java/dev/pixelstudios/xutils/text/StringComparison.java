@@ -9,9 +9,11 @@ import java.util.Locale;
 import java.util.function.BiPredicate;
 import java.util.regex.PatternSyntaxException;
 
+/** String comparison operators for text, wildcard patterns, and integer values. */
 @UtilityClass
 public final class StringComparison {
 
+    /** Compares strings using the operator named by its enum constant. */
     public static boolean test(String actual, String expected, String operator) {
         if (operator == null) {
             Log.error("Missing comparison operator");
@@ -29,6 +31,7 @@ public final class StringComparison {
         return test(actual, expected, parsed);
     }
 
+    /** Compares two strings with the specified operator; invalid inputs return false. */
     public static boolean test(String actual, String expected, Operator operator) {
         if (operator == null) {
             Log.error("Missing comparison operator");
@@ -49,6 +52,7 @@ public final class StringComparison {
         }
     }
 
+    /** Returns whether the actual value matches any of the supplied patterns. */
     public static boolean matchesAny(String actual, Collection<String> patterns, Operator operator) {
         if (actual == null || patterns == null) {
             return false;
@@ -64,6 +68,7 @@ public final class StringComparison {
     }
 
     @RequiredArgsConstructor
+    /** Operators supported by {@link StringComparison}. */
     public enum Operator {
         EQUALS(String::equals),
         EQUALS_IGNORE_CASE(String::equalsIgnoreCase),
@@ -81,6 +86,7 @@ public final class StringComparison {
 
         private final BiPredicate<String, String> predicate;
 
+        /** Tests this operator against an actual and expected string. */
         public boolean test(String actual, String expected) {
             return predicate.test(actual, expected);
         }

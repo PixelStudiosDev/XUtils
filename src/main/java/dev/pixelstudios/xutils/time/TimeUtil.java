@@ -10,9 +10,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.StringJoiner;
 
+/** Formats durations and dates for display. */
 @UtilityClass
 public class TimeUtil {
 
+    /** Formats seconds as {@code mm:ss}, or {@code hh:mm:ss} when hours are present. */
     public static String formatTime(long totalSeconds) {
         if (totalSeconds <= 0) {
             return "00:00";
@@ -29,6 +31,7 @@ public class TimeUtil {
         return String.format(Locale.ROOT, "%02d:%02d", minutes, seconds);
     }
 
+    /** Formats seconds using localized colorized templates for nonzero time units. */
     public static String formatTime(
             long totalSeconds,
             String daysFormat, String hoursFormat,
@@ -59,14 +62,17 @@ public class TimeUtil {
         return TextUtil.color(joiner.toString());
     }
 
+    /** Formats the current date and time using the system time zone and default locale. */
     public static String formatDate(String format) {
         return formatDate(format, Instant.now());
     }
 
+    /** Formats an instant using the system time zone and default locale. */
     public static String formatDate(String format, Instant instant) {
         return formatDate(format, instant, Locale.getDefault());
     }
 
+    /** Formats an instant using the system time zone and the specified locale. */
     public static String formatDate(String format, Instant instant, Locale locale) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format, locale);
         return LocalDateTime.ofInstant(instant, ZoneId.systemDefault()).format(formatter);

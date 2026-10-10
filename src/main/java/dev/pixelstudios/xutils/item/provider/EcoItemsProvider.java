@@ -8,6 +8,7 @@ import dev.pixelstudios.xutils.item.ItemProvider;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 
+/** Resolves custom item identifiers supplied by EcoItems. */
 public class EcoItemsProvider extends ItemProvider {
 
     @Override

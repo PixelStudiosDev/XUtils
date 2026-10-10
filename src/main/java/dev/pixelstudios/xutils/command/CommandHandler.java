@@ -11,11 +11,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/** Routes command execution and tab completion to configured handlers. */
 @RequiredArgsConstructor
 public final class CommandHandler {
 
     private final CommandWrapper command;
 
+    /** Executes the command or matching subcommand for a sender. */
     public boolean execute(CommandSender sender, String[] args) {
         if (!command.hasPermission(sender)) {
             MessageUtil.send(sender, CommandManager.get().getPermissionMessage());
@@ -54,6 +56,7 @@ public final class CommandHandler {
         return true;
     }
 
+    /** Returns filtered completions from the command and accessible subcommands. */
     public List<String> tabComplete(CommandSender sender, String[] args) {
         List<String> completions = new ArrayList<>();
 

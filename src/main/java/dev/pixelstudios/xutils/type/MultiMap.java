@@ -10,34 +10,46 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
+/**
+ * Map implementation that associates each key with a list of values. This class is not thread-safe.
+ *
+ * @param <K> key type
+ * @param <V> value type
+ */
 public class MultiMap<K, V> implements Map<K, List<V>>, Iterable<Pair<K, V>> {
 
     private final Map<K, List<V>> map = new HashMap<>();
 
+    /** Appends one value to the list associated with a key. */
     public void add(K key, V value) {
         computeIfAbsent(key, k -> new ArrayList<>()).add(value);
     }
 
+    /** Appends all values to the list associated with a key. */
     public void addAll(K key, Collection<V> values) {
         computeIfAbsent(key, k -> new ArrayList<>()).addAll(values);
     }
 
+    /** Returns values for a key, or an immutable empty list when absent. */
     public List<V> getOrEmpty(K key) {
         return map.getOrDefault(key, Collections.emptyList());
     }
 
+    /** Runs an action for every value associated with a key. */
     public void forEach(K key, Consumer<V> action) {
         for (V value : getOrEmpty(key)) {
             action.accept(value);
         }
     }
 
+    /** Appends all key-value entries from another multimap. */
     public void putAll(MultiMap<K, V> other) {
         for (Entry<K, List<V>> entry : other.entrySet()) {
             addAll(entry.getKey(), entry.getValue());
         }
     }
 
+    /** Creates a shallow copy of this multimap and its value lists. */
     public MultiMap<K, V> copy() {
         MultiMap<K, V> copy = new MultiMap<>();
 
@@ -108,6 +120,7 @@ public class MultiMap<K, V> implements Map<K, List<V>>, Iterable<Pair<K, V>> {
         return map.entrySet();
     }
 
+    /** Iterates through the key-value pairs represented by this multimap. */
     @Override
     public Iterator<Pair<K, V>> iterator() {
         return map.entrySet().stream()

@@ -11,10 +11,12 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.scheduler.BukkitTask;
 
+/** Routes Bukkit inventory events to the menu and menu item callbacks. */
 public class MenuListener implements Listener {
 
     private static MenuListener instance;
 
+    /** Routes a click in a menu inventory to its item or draggable-slot behavior. */
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         Menu menu = getMenu(event.getInventory());
@@ -40,6 +42,7 @@ public class MenuListener implements Listener {
         }
     }
 
+    /** Cancels drags that touch menu slots not marked as draggable. */
     @EventHandler
     public void onDrag(InventoryDragEvent event) {
         Menu menu = getMenu(event.getInventory());
@@ -55,6 +58,7 @@ public class MenuListener implements Listener {
         }
     }
 
+    /** Stops a menu's update task and invokes its close callback. */
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
         Menu menu = getMenu(event.getInventory());
@@ -75,6 +79,7 @@ public class MenuListener implements Listener {
         return (holder instanceof Menu menu) ? menu : null;
     }
 
+    /** Registers the shared menu event listener once. */
     public static void register() {
         if (instance == null) {
             instance = new MenuListener();

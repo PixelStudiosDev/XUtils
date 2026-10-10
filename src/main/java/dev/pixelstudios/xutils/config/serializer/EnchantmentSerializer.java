@@ -1,12 +1,16 @@
 package dev.pixelstudios.xutils.config.serializer;
 
 import com.cryptomorin.xseries.XEnchantment;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.enchantments.Enchantment;
 
+/** Serializes enchantments and their levels. */
 public class EnchantmentSerializer implements Serializer<EnchantmentSerializer.EnchantmentWrapper> {
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws NumberFormatException if the serialized level is not an integer
+     */
     @Override
     public EnchantmentWrapper deserialize(String serialized) {
         String[] split = serialized.split(":");
@@ -23,13 +27,7 @@ public class EnchantmentSerializer implements Serializer<EnchantmentSerializer.E
         );
     }
 
-    @Getter
-    @RequiredArgsConstructor
-    public static class EnchantmentWrapper {
-
-        private final Enchantment enchantment;
-        private final int level;
-
-    }
+    /** Holds an enchantment and its level to serialize together. */
+    public record EnchantmentWrapper(Enchantment enchantment, int level) {}
 
 }

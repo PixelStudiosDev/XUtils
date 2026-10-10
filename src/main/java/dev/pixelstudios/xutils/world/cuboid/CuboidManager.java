@@ -15,6 +15,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Tracks cuboids and fires enter and exit events as players move between them. */
 public class CuboidManager implements Listener {
 
     private static CuboidManager instance;
@@ -25,20 +26,24 @@ public class CuboidManager implements Listener {
         Events.register(this);
     }
 
+    /** Adds a cuboid to movement tracking. */
     public void register(Cuboid cuboid) {
         cuboids.add(cuboid);
     }
 
+    /** Removes a cuboid from movement tracking. */
     public void unregister(Cuboid cuboid) {
         cuboids.remove(cuboid);
     }
 
+    /** Handles player movement when it crosses a block boundary. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         if (!LocationUtil.hasMovedBlock(event)) return;
         processMovement(event.getPlayer(), event);
     }
 
+    /** Handles player teleports and dispatches cuboid boundary events. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
         if (event.getTo() == null) return;
@@ -85,6 +90,7 @@ public class CuboidManager implements Listener {
         event.setTo(safe);
     }
 
+    /** Returns the shared cuboid manager, registering its event listener on first access. */
     public static CuboidManager get() {
         if (instance == null) {
             instance = new CuboidManager();

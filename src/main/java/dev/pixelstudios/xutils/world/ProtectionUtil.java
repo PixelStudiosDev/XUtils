@@ -14,8 +14,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @UtilityClass
+/** Queries WorldGuard regions associated with locations. */
 public class ProtectionUtil {
 
+    /** Returns the identifiers of regions containing the location. */
     public static Set<String> getRegions(Location location) {
         if (!Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
             return Collections.emptySet();

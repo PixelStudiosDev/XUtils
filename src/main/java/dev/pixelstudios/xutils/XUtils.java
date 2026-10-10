@@ -7,6 +7,7 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
+/** Provides the plugin context required by XUtils utilities. */
 @UtilityClass
 public final class XUtils {
 
@@ -15,6 +16,11 @@ public final class XUtils {
     @Getter @Setter
     private static TagHandler customTagHandler;
 
+    /**
+     * Initializes XUtils with the plugin that owns and schedules its operations.
+     *
+     * @throws IllegalStateException if XUtils was already initialized
+     */
     public static void init(Plugin pluginInstance) {
         if (plugin != null) {
             throw new IllegalStateException("XUtils has already been initialized!");
@@ -23,6 +29,11 @@ public final class XUtils {
         plugin = pluginInstance;
     }
 
+    /**
+     * Returns the initialized plugin, resolving it from the class when possible.
+     *
+     * @throws IllegalStateException if the plugin cannot be resolved and XUtils was not initialized
+     */
     public static Plugin getPlugin() {
         if (plugin == null) {
             try {

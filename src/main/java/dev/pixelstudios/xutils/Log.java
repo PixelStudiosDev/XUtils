@@ -8,32 +8,38 @@ import java.util.Arrays;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 
+/** Logging helpers that write through the plugin logger. */
 @UtilityClass
 public class Log {
 
     @Getter @Setter
     private static volatile boolean debugEnabled;
 
+    /** Writes a debug message when debug logging is enabled. */
     public static void debug(String message, Object... args) {
         if (debugEnabled) {
             log(Level.INFO, "[DEBUG] " + message, args);
         }
     }
 
+    /** Lazily creates and writes a debug message when debug logging is enabled. */
     public static void debug(Supplier<String> messageSupplier) {
         if (debugEnabled) {
             XUtils.getPlugin().getLogger().info("[DEBUG] " + messageSupplier.get());
         }
     }
 
+    /** Writes an informational message. */
     public static void info(String message, Object... args) {
         log(Level.INFO, message, args);
     }
 
+    /** Writes a warning message. */
     public static void warn(String message, Object... args) {
         log(Level.WARNING, message, args);
     }
 
+    /** Writes an error message; a trailing {@link Throwable} is logged as its cause. */
     public static void error(String message, Object... args) {
         log(Level.SEVERE, message, args);
     }

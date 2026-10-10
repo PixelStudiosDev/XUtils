@@ -10,14 +10,21 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Fetches and caches player skin textures from MineSkin. */
 @UtilityClass
 public class SkinUtil {
 
     private static final String MINESKIN_URL = "https://api.mineskin.org/generate/url";
     private static final Map<String, SkinProperties> CACHE = new ConcurrentHashMap<>();
 
+    /** Contains the signed texture properties required to apply a player skin. */
     public record SkinProperties(UUID uuid, String value, String signature) {}
 
+    /**
+     * Fetches and caches the signed skin properties associated with a texture URL.
+     *
+     * @return a future that completes with {@code null} when the service returns an unsuccessful response
+     */
     public static CompletableFuture<SkinProperties> fetchSkin(String url) {
         if (CACHE.containsKey(url)) {
             return CompletableFuture.completedFuture(CACHE.get(url));

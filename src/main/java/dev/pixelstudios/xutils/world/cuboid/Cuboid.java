@@ -15,6 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/** Axis-aligned region of blocks with optional player enter and exit callbacks. */
 @Getter
 public class Cuboid implements Iterable<Block> {
 
@@ -47,22 +48,26 @@ public class Cuboid implements Iterable<Block> {
         this.onExit = onExit;
     }
 
+    /** Invokes the configured callback when a player enters this region. */
     public void triggerEnter(Player player) {
         if (this.onEnter != null) {
             this.onEnter.accept(player);
         }
     }
 
+    /** Invokes the configured callback when a player exits this region. */
     public void triggerExit(Player player) {
         if (this.onExit != null) {
             this.onExit.accept(player);
         }
     }
 
+    /** Removes this region from movement tracking. */
     public void destroy() {
         CuboidManager.get().unregister(this);
     }
 
+    /** Fills every block in the region with a material identifier. */
     public void fill(String material) {
         XMaterial xMaterial = XMaterial.matchXMaterial(material).orElse(XMaterial.STONE);
 
@@ -71,6 +76,7 @@ public class Cuboid implements Iterable<Block> {
         }
     }
 
+    /** Fills the region with randomly selected materials from the supplied list. */
     public void fillRandom(List<String> materials) {
         if (materials.isEmpty()) return;
 
@@ -84,6 +90,7 @@ public class Cuboid implements Iterable<Block> {
         }
     }
 
+    /** Replaces blocks matching any source material with the target material. */
     public void replace(Set<String> fromMaterials, String toMaterial) {
         Set<XMaterial> fromXMaterials = fromMaterials.stream()
                 .map(XMaterial::matchXMaterial)
@@ -104,10 +111,12 @@ public class Cuboid implements Iterable<Block> {
         }
     }
 
+    /** Replaces blocks matching one source material with the target material. */
     public void replace(String fromMaterial, String toMaterial) {
         replace(Collections.singleton(fromMaterial), toMaterial);
     }
 
+    /** Returns whether a location's block coordinates lie inside this region. */
     public boolean isInside(Location location) {
         if (location == null) return false;
 
@@ -117,15 +126,18 @@ public class Cuboid implements Iterable<Block> {
                 && location.getBlockZ() >= zMin && location.getBlockZ() <= zMax;
     }
 
+    /** Returns whether a block lies inside this region. */
     public boolean isInside(Block block) {
         if (block == null) return false;
         return isInside(block.getLocation());
     }
 
+    /** Returns the number of blocks contained in the region. */
     public long getBlockCount() {
         return (long) (xMax - xMin + 1) * (yMax - yMin + 1) * (zMax - zMin + 1);
     }
 
+    /** Iterates over the blocks in this region. */
     @Override
     public Iterator<Block> iterator() {
         return new CuboidIterator();
@@ -165,6 +177,7 @@ public class Cuboid implements Iterable<Block> {
 
     }
 
+    /** Builds a cuboid from two corners and optional enter and exit callbacks. */
     @Getter
     public static class Builder {
 
@@ -173,40 +186,52 @@ public class Cuboid implements Iterable<Block> {
         private Consumer<Player> onEnter;
         private Consumer<Player> onExit;
 
+        /** Sets the first corner of the region. */
         public Builder first(Location first) {
             this.first = first;
             return this;
         }
 
+        /** Sets the second corner of the region. */
         public Builder second(Location second) {
             this.second = second;
             return this;
         }
 
+        /** Returns whether the first corner has been set. */
         public boolean hasFirst() {
             return first != null;
         }
 
+        /** Returns whether the second corner has been set. */
         public boolean hasSecond() {
             return second != null;
         }
 
+        /** Returns whether both corners are set in the same world. */
         public boolean isComplete() {
             return hasFirst() && hasSecond()
                     && first.getWorld() != null
                     && Objects.equals(first.getWorld(), second.getWorld());
         }
 
+        /** Sets a callback invoked when a player enters the built region. */
         public Builder onEnter(Consumer<Player> onEnter) {
             this.onEnter = onEnter;
             return this;
         }
 
+        /** Sets a callback invoked when a player exits the built region. */
         public Builder onExit(Consumer<Player> onExit) {
             this.onExit = onExit;
             return this;
         }
 
+    /**
+     * Builds and registers the region.
+     *
+     * @throws IllegalStateException if both corners are not set in the same non-null world
+     */
         public Cuboid build() {
             if (!isComplete()) {
                 throw new IllegalStateException("Cannot build cuboid, both corners must be set and in the same world");
@@ -218,6 +243,7 @@ public class Cuboid implements Iterable<Block> {
             return cuboid;
         }
 
+        /** Loads corner locations from a configuration section. */
         public Builder load(ConfigurationSection section) {
             if (section.isString("pos1")) {
                 this.first = ConfigSerializer.deserialize(section.getString("pos1"), Location.class);
@@ -228,6 +254,7 @@ public class Cuboid implements Iterable<Block> {
             return this;
         }
 
+        /** Saves configured corner locations to a configuration section. */
         public void save(ConfigurationSection section) {
             if (first != null) {
                 section.set("pos1", ConfigSerializer.serialize(first));

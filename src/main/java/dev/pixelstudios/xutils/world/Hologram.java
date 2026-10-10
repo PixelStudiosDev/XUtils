@@ -9,6 +9,7 @@ import org.bukkit.entity.EntityType;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Displays a group of floating text lines using invisible armor stands. */
 @Getter
 public class Hologram {
 
@@ -18,6 +19,7 @@ public class Hologram {
     private Location location;
     private boolean visible = true;
 
+    /** Creates and displays a hologram at a location with the supplied lines. */
     public Hologram(Location location, List<String> lines) {
         this.location = location;
         this.lines = lines;
@@ -25,10 +27,12 @@ public class Hologram {
         update();
     }
 
+    /** Creates an empty hologram at a location. */
     public Hologram(Location location) {
         this(location, new ArrayList<>());
     }
 
+    /** Adds a line to the bottom of the hologram. */
     public void addLine(String line) {
         this.lines.add(line);
 
@@ -37,6 +41,7 @@ public class Hologram {
         }
     }
 
+    /** Replaces all hologram lines. */
     public void setLines(List<String> lines) {
         this.lines.clear();
         this.lines.addAll(lines);
@@ -46,6 +51,7 @@ public class Hologram {
         }
     }
 
+    /** Removes all lines from the hologram. */
     public void clear() {
         this.lines.clear();
 
@@ -54,6 +60,7 @@ public class Hologram {
         }
     }
 
+    /** Shows or hides the hologram by spawning or removing its armor stands. */
     public void setVisible(boolean visible) {
         if (this.visible == visible) return;
         this.visible = visible;
@@ -65,6 +72,7 @@ public class Hologram {
         }
     }
 
+    /** Moves the hologram to a new location. */
     public void setLocation(Location location) {
         this.location = location;
 
@@ -73,6 +81,7 @@ public class Hologram {
         }
     }
 
+    /** Removes the hologram's entities from the world. */
     public void destroy() {
         this.visible = false;
 
