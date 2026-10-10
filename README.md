@@ -4,7 +4,7 @@
 
 Small utility library for Spigot plugins.
 
-[Javadocs](https://jitpack.io/dev/pixelstudios/XUtils/latest/javadoc/)
+[Javadocs](https://javadoc.jitpack.io/dev/pixelstudios/xutils/latest/javadoc/)
 
 ## Requirements
 
