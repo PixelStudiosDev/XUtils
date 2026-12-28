@@ -16,7 +16,7 @@ import java.util.List;
 /** Checks a release endpoint and can notify players when a newer version is found. */
 public class UpdateChecker {
 
-    private static final String SEPARATOR = "&8" + "▬".repeat(55);
+    private static final String SEPARATOR = "&8" + "▬".repeat(60);
 
     private final String url;
 

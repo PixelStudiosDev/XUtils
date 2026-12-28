@@ -1,5 +1,6 @@
 package dev.pixelstudios.xutils.world;
 
+import dev.pixelstudios.xutils.config.serializer.ConfigSerializer;
 import dev.pixelstudios.xutils.reflection.VersionUtil;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
@@ -37,8 +38,18 @@ public class LocationUtil {
     }
 
     /** Formats a location as its world name and integer block coordinates. */
-    public static String formatLocation(Location location) {
+    public static String format(Location location) {
         return location.getWorld().getName() + ", x: " + location.getBlockX() + ", y: " + location.getBlockY() + ", z: " + location.getBlockZ();
+    }
+
+    /** Serializes a location to {@code world:x:y:z:yaw:pitch}. */
+    public static String serialize(Location location) {
+        return ConfigSerializer.serialize(location);
+    }
+
+    /** Deserializes a location from {@code world:x:y:z:yaw:pitch}. */
+    public static Location parse(String serialized) {
+        return ConfigSerializer.deserialize(serialized, Location.class);
     }
 
     /** Returns whether a movement event crosses a block boundary. */
